@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import Shell from './Shell'
+import { useUserInfo } from './useUserInfo'
 
 const info = {
   name: 'Duke Cvar',
@@ -29,6 +30,10 @@ function mockFetch(ok = true) {
   )
 }
 
+function Who() {
+  return <p>who: {useUserInfo().name}</p>
+}
+
 function renderShell(path = '/') {
   return render(
     <ThemeProvider>
@@ -36,6 +41,7 @@ function renderShell(path = '/') {
         <Routes>
           <Route element={<Shell />}>
             <Route index element={<p>home page</p>} />
+            <Route path="who" element={<Who />} />
             <Route path="about" element={<p>about page</p>} />
           </Route>
         </Routes>
@@ -102,5 +108,47 @@ describe('Shell', () => {
     expect(screen.getByRole('complementary')).toHaveClass('open')
     await userEvent.click(screen.getByRole('link', { name: 'About' }))
     expect(screen.getByRole('complementary')).not.toHaveClass('open')
+  })
+
+  it('returns focus to the hamburger on Escape and opens focus on the first nav item', async () => {
+    mockFetch()
+    renderShell()
+    await screen.findByRole('heading', { name: 'Duke Cvar' })
+    const burger = screen.getByRole('button', { name: /menu/i })
+    await userEvent.click(burger)
+    expect(screen.getByRole('link', { name: 'About' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(burger).toHaveFocus()
+  })
+
+  it('returns focus to the hamburger after a route change and on scrim click', async () => {
+    mockFetch()
+    const { container } = renderShell()
+    await screen.findByRole('heading', { name: 'Duke Cvar' })
+    const burger = screen.getByRole('button', { name: /menu/i })
+    await userEvent.click(burger)
+    await userEvent.click(screen.getByRole('link', { name: 'About' }))
+    expect(burger).toHaveFocus()
+    await userEvent.click(burger)
+    await userEvent.click(container.querySelector('.scrim')!)
+    expect(burger).toHaveFocus()
+  })
+
+  it('makes the content inert while the drawer is open', async () => {
+    mockFetch()
+    const { container } = renderShell()
+    await screen.findByRole('heading', { name: 'Duke Cvar' })
+    const content = container.querySelector('.content')!
+    expect(content).not.toHaveAttribute('inert')
+    await userEvent.click(screen.getByRole('button', { name: /menu/i }))
+    expect(content).toHaveAttribute('inert')
+    await userEvent.keyboard('{Escape}')
+    expect(content).not.toHaveAttribute('inert')
+  })
+
+  it('hands userinfo to child routes via useUserInfo', async () => {
+    mockFetch()
+    renderShell('/who')
+    expect(await screen.findByText('who: Duke Cvar')).toBeInTheDocument()
   })
 })

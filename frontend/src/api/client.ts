@@ -23,17 +23,23 @@ async function getJson<T>(path: string): Promise<T> {
   if (!res.ok) {
     let body: Partial<ErrorBody> = {}
     try {
-      body = await res.json()
+      const parsed: unknown = await res.json()
+      if (parsed !== null && typeof parsed === 'object') body = parsed as Partial<ErrorBody>
     } catch {
       // non-JSON error body (e.g. a proxy error page)
     }
     throw new ApiError(
       res.status,
-      body.error ?? `http_${res.status}`,
-      body.message ?? res.statusText ?? 'Request failed',
+      typeof body.error === 'string' ? body.error : `http_${res.status}`,
+      typeof body.message === 'string' ? body.message : res.statusText || 'Request failed',
     )
   }
-  return (await res.json()) as T
+  try {
+    return (await res.json()) as T
+  } catch {
+    // e.g. the SPA index.html returned for a wrong path
+    throw new ApiError(res.status, 'bad_response', 'Response was not valid JSON')
+  }
 }
 
 export function fetchUserInfo(): Promise<UserInfo> {

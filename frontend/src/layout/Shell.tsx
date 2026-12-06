@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { fetchUserInfo, type UserInfo } from '../api/client'
 import SidePanel from './SidePanel'
@@ -14,6 +14,8 @@ export default function Shell() {
   const [attempt, setAttempt] = useState(0)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
+  const burgerRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -43,6 +45,17 @@ export default function Shell() {
     return () => document.removeEventListener('keydown', onKey)
   }, [drawerOpen])
 
+  // Focus management: into the drawer on open, back to the hamburger on close
+  // (the closed panel is visibility:hidden, which would otherwise drop focus to body).
+  useEffect(() => {
+    if (drawerOpen) {
+      document.querySelector<HTMLElement>('#side-panel nav a, #side-panel nav button')?.focus()
+    } else if (wasOpen.current) {
+      burgerRef.current?.focus()
+    }
+    wasOpen.current = drawerOpen
+  }, [drawerOpen])
+
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   if (state.status === 'loading') {
@@ -67,6 +80,7 @@ export default function Shell() {
     <div className="shell">
       <header className="topbar">
         <button
+          ref={burgerRef}
           type="button"
           className="hamburger"
           aria-label="Menu"
@@ -80,8 +94,9 @@ export default function Shell() {
       </header>
       <SidePanel info={state.info} open={drawerOpen} />
       {drawerOpen && <div className="scrim" onClick={() => setDrawerOpen(false)} aria-hidden="true" />}
-      <div className="content">
-        <Outlet />
+      {/* inert keeps the content out of the tab order and a11y tree while the drawer is open */}
+      <div className="content" {...(drawerOpen ? { inert: '' } : {})}>
+        <Outlet context={state.info} />
       </div>
     </div>
   )
