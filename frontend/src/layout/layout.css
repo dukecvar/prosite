@@ -195,13 +195,16 @@
   .side-panel {
     top: 52px;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    /* Closed: stay visible until the slide-out finishes, then hide. */
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
     visibility: hidden;
   }
 
   .side-panel.open {
     transform: none;
     visibility: visible;
+    /* Open: become visible (focusable) immediately so focus-on-open succeeds. */
+    transition: transform 0.2s ease, visibility 0s;
   }
 
   .scrim {

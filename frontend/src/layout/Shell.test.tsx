@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi } from 'vitest'
@@ -150,5 +150,32 @@ describe('Shell', () => {
     mockFetch()
     renderShell('/who')
     expect(await screen.findByText('who: Duke Cvar')).toBeInTheDocument()
+  })
+
+  it('closes the drawer without moving focus when the viewport widens to desktop', async () => {
+    mockFetch()
+    const listeners: ((e: { matches: boolean }) => void)[] = []
+    const original = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: false,
+      addEventListener: (_: string, l: (e: { matches: boolean }) => void) => listeners.push(l),
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    try {
+      const { container } = renderShell()
+      await screen.findByRole('heading', { name: 'Duke Cvar' })
+      const burger = screen.getByRole('button', { name: /menu/i })
+      await userEvent.click(burger)
+      const content = container.querySelector('.content')!
+      expect(content).toHaveAttribute('inert')
+      expect(burger).not.toHaveFocus()
+      act(() => listeners.forEach((l) => l({ matches: true })))
+      expect(content).not.toHaveAttribute('inert')
+      expect(screen.getByRole('complementary')).not.toHaveClass('open')
+      expect(burger).toHaveAttribute('aria-expanded', 'false')
+      expect(burger).not.toHaveFocus()
+    } finally {
+      window.matchMedia = original
+    }
   })
 })

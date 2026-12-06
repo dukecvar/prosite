@@ -4,6 +4,9 @@ import { fetchUserInfo, type UserInfo } from '../api/client'
 import SidePanel from './SidePanel'
 import './layout.css'
 
+// Matches the `max-width: 899px` breakpoint in layout.css.
+const DESKTOP_QUERY = '(min-width: 900px)'
+
 type State =
   | { status: 'loading' }
   | { status: 'error'; message: string }
@@ -44,6 +47,26 @@ export default function Shell() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [drawerOpen])
+
+  // Widening to desktop hides the hamburger and drawer; close without stealing focus,
+  // otherwise .content would stay inert on a viewport where the drawer is not shown.
+  useEffect(() => {
+    let mq: MediaQueryList | undefined
+    try {
+      mq = window.matchMedia?.(DESKTOP_QUERY)
+    } catch {
+      mq = undefined
+    }
+    if (!mq) return
+    const onChange = (e: { matches: boolean }) => {
+      if (e.matches) {
+        wasOpen.current = false
+        setDrawerOpen(false)
+      }
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   // Focus management: into the drawer on open, back to the hamburger on close
   // (the closed panel is visibility:hidden, which would otherwise drop focus to body).
