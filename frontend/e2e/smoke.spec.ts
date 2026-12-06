@@ -43,6 +43,15 @@ test('link-preview tags present in the raw HTML of /resume/brief', async ({ requ
   expect(html).not.toMatch(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/)
 })
 
+for (const path of ['/about', '/contact', '/resume/brief']) {
+  test(`no email address or phone number in the raw HTML of ${path}`, async ({ request }) => {
+    const html = await (await request.get(path)).text()
+    expect(html).not.toContain('dukecvar@gmail.com')
+    expect(html).not.toMatch(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)
+    expect(html).not.toMatch(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/)
+  })
+}
+
 test('unknown route shows the not-found page', async ({ page }) => {
   await page.goto('/no-such-page')
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
