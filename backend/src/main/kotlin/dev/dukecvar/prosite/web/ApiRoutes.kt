@@ -8,7 +8,8 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
-import io.ktor.server.routing.get
+import io.github.smiley4.ktoropenapi.get
+import io.github.smiley4.ktoropenapi.openApi
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
 import java.security.MessageDigest
@@ -40,15 +41,41 @@ private suspend fun RoutingContext.respondResume(services: Services, type: Resum
     }
 }
 
+private fun resumeDoc(desc: String): io.github.smiley4.ktoropenapi.config.RouteConfig.() -> Unit = {
+    description = desc
+    response {
+        code(HttpStatusCode.OK) { body<ResumeDto>() }
+        code(HttpStatusCode.NotModified) { description = "ETag matched If-None-Match" }
+        code(HttpStatusCode.NotFound) { body<ErrorDto>() }
+        code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
+    }
+}
+
 fun Route.apiRoutes(services: Services) {
     route("/api") {
-        get("/health") { call.respond(HealthDto("ok")) }
-        get("/userinfo") {
+        route("/openapi.json") {
+            openApi()
+        }
+        get("/health", {
+            description = "Liveness check"
+            response {
+                code(HttpStatusCode.OK) { body<HealthDto>() }
+                code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
+            }
+        }) { call.respond(HealthDto("ok")) }
+        get("/userinfo", {
+            description = "Public profile: name, titles, location, bio, summary, projects and links"
+            response {
+                code(HttpStatusCode.OK) { body<UserInfoDto>() }
+                code(HttpStatusCode.NotFound) { body<ErrorDto>() }
+                code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
+            }
+        }) {
             val info = services.content.userInfo()
             if (info == null) call.respond(HttpStatusCode.NotFound, notFound) else call.respond(info)
         }
-        get("/resumes/current/brief") { respondResume(services, ResumeType.brief) }
-        get("/resumes/current/full") { respondResume(services, ResumeType.full) }
+        get("/resumes/current/brief", resumeDoc("The current brief resume as markdown")) { respondResume(services, ResumeType.brief) }
+        get("/resumes/current/full", resumeDoc("The current full resume as markdown")) { respondResume(services, ResumeType.full) }
         // Catch-all for unmatched /api/* paths. More specific routes above win; this group is
         // registered before the SPA fallback so API misses never return HTML.
         route("{...}") {

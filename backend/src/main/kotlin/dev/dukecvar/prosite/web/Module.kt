@@ -5,6 +5,10 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.github.smiley4.ktoropenapi.OpenApi
+import io.github.smiley4.ktoropenapi.config.SchemaGenerator
+import io.github.smiley4.schemakenerator.swagger.SwaggerSteps
+import io.ktor.server.plugins.autohead.AutoHeadResponse
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 import io.ktor.server.routing.routing
@@ -12,6 +16,21 @@ import dev.dukecvar.prosite.Services
 import java.io.File
 
 fun Application.module(services: Services) {
+    securityHeaders()
+    install(AutoHeadResponse)
+    install(OpenApi) {
+        info {
+            title = "prosite API"
+            version = "0.1.0"
+        }
+        schemas {
+            // Nullable fields (e.g. ProjectDto.url) are always present in the JSON, so mark them required.
+            generator = SchemaGenerator.kotlinx {
+                nullables = SwaggerSteps.RequiredHandling.REQUIRED
+                optionals = SwaggerSteps.RequiredHandling.NON_REQUIRED
+            }
+        }
+    }
     install(ContentNegotiation) { json() }
     install(StatusPages) {
         exception<Throwable> { call, _ ->
