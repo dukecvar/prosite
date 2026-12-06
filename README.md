@@ -54,10 +54,10 @@ Backend environment variables (from `AppConfig.kt`):
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DB_URL` | none | Required. JDBC URL, e.g. `jdbc:postgresql://localhost:5432/prosite` |
-| `DB_USER` | none | Required |
-| `DB_PASSWORD` | none | Required |
-| `PORT` | `8080` | HTTP port |
+| `DB_URL` | none | Required. JDBC URL, e.g. `jdbc:postgresql://localhost:5432/prosite`. A missing or blank value stops startup with `DB_URL is required` |
+| `DB_USER` | empty | Database user. Empty is accepted by the code, but a real Postgres needs one |
+| `DB_PASSWORD` | empty | Database password. Same note as `DB_USER` |
+| `PORT` | `8080` | HTTP port. A non-numeric value stops startup with a clear message |
 | `STATIC_DIR` | `/app/static` | Directory of the built frontend; `index.html` is read once at startup. Not needed with the Vite dev server |
 | `SITE_URL` | `https://dukecvar.dev` | Base URL used for canonical links and meta tags |
 
@@ -75,6 +75,8 @@ cd frontend && npx playwright install chromium   # once
 BASE_URL=http://localhost:8080 npm run e2e
 ```
 
+The e2e target must serve the built frontend: either the Compose stack, or the dev setup above with `npm run build` run first and the backend started with `STATIC_DIR=<absolute path to frontend/dist>` (and `SITE_URL=http://localhost:8080`). The Vite dev server is not a valid target because the tests check server-injected meta tags in the raw HTML.
+
 Colima users on macOS need these variables for the backend tests:
 
 ```sh
@@ -83,15 +85,21 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 export TESTCONTAINERS_RYUK_DISABLED=true
 ```
 
-## Regenerate API types
+## API contract and generated types
 
-With the backend running locally:
+The served OpenAPI document is snapshotted in `frontend/src/api/openapi.json`, and `frontend/src/api/schema.d.ts` is generated from that snapshot (no running backend needed). Both files are committed. Drift is caught from both sides:
+
+- A backend test (`OpenApiTest`) compares `/api/openapi.json` with the snapshot and fails if they differ.
+- The CI frontend job runs `npm run gen:api` and fails if `schema.d.ts` changes.
+
+When you change the API:
 
 ```sh
-cd frontend && npm run gen:api
+cd backend && UPDATE_OPENAPI_SNAPSHOT=1 ./gradlew test --tests '*OpenApiTest' --rerun-tasks
+cd ../frontend && npm run gen:api
 ```
 
-This rewrites `frontend/src/api/schema.d.ts` from `/api/openapi.json`. The generated file is committed; commit it when the API changes.
+Then commit both files.
 
 ## Build and run the full stack
 
@@ -133,7 +141,9 @@ Status: the compose file has not yet been exercised end to end with Compose v2, 
 
 ## Replacing content
 
-- Text content (profile, resumes, projects) is seeded by the Flyway migration `backend/src/main/resources/db/migration/V2__seed.sql`. It is placeholder text; DinkyLink has no public URL yet. The admin editor arrives in sub-project B.
+- Text content (profile, resumes, projects) is seeded by the Flyway migration `backend/src/main/resources/db/migration/V2__seed.sql`. It is placeholder text, including the placeholder email (`hidden@example.invalid`); DinkyLink has no public URL yet. The admin editor arrives in sub-project B.
+- Do not edit `V2__seed.sql` once a database has applied it: Flyway checksum validation fails, the app refuses to boot, the healthcheck never passes and the proxy never starts. Put real content in a new migration instead, e.g. `V3__real_content.sql` using `UPDATE` statements. Editing `V2` is fine only before the first deploy of a given database.
+- After any manual database edit (psql), restart the app. The in-memory content cache is cleared only by a restart until the editor in sub-project B lands.
 - Profile and banner images are in `frontend/public/img/`. The current ones are placeholders; replace them with the LinkedIn photos.
 - The server reads `index.html` once at startup, so restart the app after rebuilding the frontend outside Docker.
 

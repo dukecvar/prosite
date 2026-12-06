@@ -49,4 +49,6 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    // The OpenAPI snapshot test compares against this committed file, so changing it must rerun the tests.
+    inputs.files("../frontend/src/api/openapi.json").optional()
 }

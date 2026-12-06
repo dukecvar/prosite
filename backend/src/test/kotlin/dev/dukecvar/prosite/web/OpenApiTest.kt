@@ -6,14 +6,25 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+
+private val prettyJson = Json { prettyPrint = true }
+
+private fun JsonElement.sorted(): JsonElement = when (this) {
+    is JsonObject -> JsonObject(entries.sortedBy { it.key }.associate { it.key to it.value.sorted() })
+    is JsonArray -> JsonArray(map { it.sorted() })
+    else -> this
+}
 
 class OpenApiTest {
     private fun doc(): JsonObject {
@@ -54,5 +65,22 @@ class OpenApiTest {
         val resume = schemas.entries.first { it.key.endsWith("ResumeDto") }.value.jsonObject
         val rr = resume["required"]!!.jsonArray.map { (it as JsonPrimitive).content }
         assertTrue(rr.containsAll(listOf("type", "contentMd", "updatedAt")), "required: $rr")
+    }
+
+    @Test
+    fun `served document matches the committed frontend snapshot`() {
+        val actual = prettyJson.encodeToString(JsonElement.serializer(), doc().sorted()) + "\n"
+        val snapshot = File(System.getProperty("openapi.snapshot") ?: "../frontend/src/api/openapi.json")
+        if (System.getenv("UPDATE_OPENAPI_SNAPSHOT") == "1") {
+            snapshot.writeText(actual)
+            return
+        }
+        assertTrue(snapshot.isFile, "Missing ${snapshot.path}. Run the backend tests with UPDATE_OPENAPI_SNAPSHOT=1, then `npm run gen:api` in frontend/.")
+        assertEquals(
+            snapshot.readText(),
+            actual,
+            "The API contract changed. Run the backend tests with UPDATE_OPENAPI_SNAPSHOT=1 " +
+                "(./gradlew test --tests '*OpenApiTest'), then `npm run gen:api` in frontend/, and commit both files.",
+        )
     }
 }

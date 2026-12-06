@@ -47,57 +47,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/userinfo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Public profile: name, titles, location, bio, summary, projects and links */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.UserInfoDto"];
-                    };
-                };
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
-                    };
-                };
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/resumes/current/brief": {
         parameters: {
             query?: never;
@@ -214,6 +163,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/userinfo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public profile: name, titles, location, bio, summary, projects and links */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.UserInfoDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/{...}": {
         parameters: {
             query?: never;
@@ -243,11 +243,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** HealthDto */
-        "dev.dukecvar.prosite.web.HealthDto": {
-            /** String */
-            status: string;
-        };
         /** ErrorDto */
         "dev.dukecvar.prosite.web.ErrorDto": {
             /** String */
@@ -255,16 +250,10 @@ export interface components {
             /** String */
             message: string;
         };
-        /** ProjectDto */
-        "dev.dukecvar.prosite.web.ProjectDto": {
+        /** HealthDto */
+        "dev.dukecvar.prosite.web.HealthDto": {
             /** String */
-            slug: string;
-            /** String */
-            name: string;
-            /** String */
-            url: null | string;
-            /** String */
-            description: string;
+            status: string;
         };
         /** LinkDto */
         "dev.dukecvar.prosite.web.LinkDto": {
@@ -273,31 +262,42 @@ export interface components {
             /** String */
             url: string;
         };
-        /** UserInfoDto */
-        "dev.dukecvar.prosite.web.UserInfoDto": {
+        /** ProjectDto */
+        "dev.dukecvar.prosite.web.ProjectDto": {
+            /** String */
+            description: string;
             /** String */
             name: string;
-            /** ArrayList<String> */
-            titles: string[];
             /** String */
-            location: string;
+            slug: string;
             /** String */
-            bioMd: string;
-            /** String */
-            summaryMd: string;
-            /** ArrayList<ProjectDto> */
-            projects: components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
-            /** ArrayList<LinkDto> */
-            links: components["schemas"]["dev.dukecvar.prosite.web.LinkDto"][];
+            url: null | string;
         };
         /** ResumeDto */
         "dev.dukecvar.prosite.web.ResumeDto": {
             /** String */
-            type: string;
-            /** String */
             contentMd: string;
             /** String */
+            type: string;
+            /** String */
             updatedAt: string;
+        };
+        /** UserInfoDto */
+        "dev.dukecvar.prosite.web.UserInfoDto": {
+            /** String */
+            bioMd: string;
+            /** ArrayList<LinkDto> */
+            links: components["schemas"]["dev.dukecvar.prosite.web.LinkDto"][];
+            /** String */
+            location: string;
+            /** String */
+            name: string;
+            /** ArrayList<ProjectDto> */
+            projects: components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
+            /** String */
+            summaryMd: string;
+            /** ArrayList<String> */
+            titles: string[];
         };
     };
     responses: never;

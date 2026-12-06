@@ -1,0 +1,342 @@
+{
+    "components": {
+        "examples": {},
+        "schemas": {
+            "dev.dukecvar.prosite.web.ErrorDto": {
+                "properties": {
+                    "error": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "error",
+                    "message"
+                ],
+                "title": "ErrorDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.HealthDto": {
+                "properties": {
+                    "status": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "HealthDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.LinkDto": {
+                "properties": {
+                    "label": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "url": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "title": "LinkDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.ProjectDto": {
+                "properties": {
+                    "description": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "slug": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "url": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    }
+                },
+                "required": [
+                    "description",
+                    "name",
+                    "slug",
+                    "url"
+                ],
+                "title": "ProjectDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.ResumeDto": {
+                "properties": {
+                    "contentMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "type": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contentMd",
+                    "type",
+                    "updatedAt"
+                ],
+                "title": "ResumeDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.UserInfoDto": {
+                "properties": {
+                    "bioMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "links": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.LinkDto"
+                        },
+                        "title": "ArrayList<LinkDto>",
+                        "type": "array"
+                    },
+                    "location": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "projects": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ProjectDto"
+                        },
+                        "title": "ArrayList<ProjectDto>",
+                        "type": "array"
+                    },
+                    "summaryMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "titles": {
+                        "items": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "ArrayList<String>",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "bioMd",
+                    "links",
+                    "location",
+                    "name",
+                    "projects",
+                    "summaryMd",
+                    "titles"
+                ],
+                "title": "UserInfoDto",
+                "type": "object"
+            }
+        }
+    },
+    "externalDocs": {
+        "url": "/"
+    },
+    "info": {
+        "title": "prosite API",
+        "version": "0.1.0"
+    },
+    "openapi": "3.1.0",
+    "paths": {
+        "/api/health": {
+            "get": {
+                "deprecated": false,
+                "description": "Liveness check",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.HealthDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/resumes/current/brief": {
+            "get": {
+                "deprecated": false,
+                "description": "The current brief resume as markdown",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ResumeDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "304": {
+                        "description": "ETag matched If-None-Match",
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/resumes/current/full": {
+            "get": {
+                "deprecated": false,
+                "description": "The current full resume as markdown",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ResumeDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "304": {
+                        "description": "ETag matched If-None-Match",
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/userinfo": {
+            "get": {
+                "deprecated": false,
+                "description": "Public profile: name, titles, location, bio, summary, projects and links",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.UserInfoDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/{...}": {
+            "get": {
+                "deprecated": false,
+                "parameters": [],
+                "responses": {},
+                "tags": []
+            }
+        }
+    },
+    "servers": [],
+    "tags": [],
+    "webhooks": {}
+}
