@@ -26,6 +26,7 @@ dependencies {
     implementation("org.postgresql:postgresql:42.7.15")
     implementation("org.flywaydb:flyway-core:13.13.0")
     implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
+    implementation("org.commonmark:commonmark:0.33.0")
     implementation("ch.qos.logback:logback-classic:1.6.8")
 
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
