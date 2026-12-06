@@ -15,6 +15,7 @@ services:
     restart: unless-stopped
 
   app:
+    image: ghcr.io/dukecvar/prosite:${APP_TAG:-latest}
     build:
       context: ..
       dockerfile: Dockerfile
