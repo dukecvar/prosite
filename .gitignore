@@ -6,3 +6,5 @@ build/
 node_modules/
 dist/
 deploy/.env
+playwright-report/
+test-results/
