@@ -1,5 +1,5 @@
 -- All bio, summary, title and resume text below is PLACEHOLDER content to be replaced by Duke.
--- The phone number is a fake placeholder (555 exchange).
+-- The email and phone are fake placeholders (reserved .invalid domain, 555 exchange); set the real ones via the admin editor or a private migration.
 insert into profile (id, name, titles, location, bio_md, summary_md, linkedin_url, github_url, email, phone)
 values (
     1,
@@ -10,7 +10,7 @@ values (
     'PLACEHOLDER SUMMARY: this text is a stand-in and will be replaced with the real summary.',
     'https://www.linkedin.com/in/dukecvar/',
     'https://github.com/dukecvar',
-    'dukecvar@gmail.com',
+    'hidden@example.invalid',
     '+1-555-010-0100'
 );
 

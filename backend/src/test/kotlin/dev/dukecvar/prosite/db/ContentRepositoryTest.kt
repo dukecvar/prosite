@@ -39,7 +39,7 @@ class ContentRepositoryTest {
         assertEquals("Duke Cvar", p.name)
         assertEquals(3, p.location.split("·").size)
         assertTrue(p.titles.isNotEmpty())
-        assertEquals("dukecvar@gmail.com", p.email)
+        assertEquals("hidden@example.invalid", p.email)
         assertTrue(p.phone.isNotBlank())
     }
 

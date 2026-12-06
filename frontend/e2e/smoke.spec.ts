@@ -52,14 +52,17 @@ test('link-preview tags present in the raw HTML of /resume/brief', async ({ requ
   for (const prop of ['og:title', 'og:image', 'og:url']) {
     expect(html).toMatch(new RegExp(`<meta[^>]+property="${prop}"[^>]+content="[^"]+"`))
   }
-  expect(html).not.toContain('dukecvar@gmail.com')
+  expect(html).not.toContain('hidden@example.invalid')
+  expect(html).not.toContain('555-010-0100')
+  expect(html).not.toMatch(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)
   expect(html).not.toMatch(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/)
 })
 
 for (const path of ['/about', '/contact', '/resume/brief']) {
   test(`no email address or phone number in the raw HTML of ${path}`, async ({ request }) => {
     const html = await (await request.get(path)).text()
-    expect(html).not.toContain('dukecvar@gmail.com')
+    expect(html).not.toContain('hidden@example.invalid')
+    expect(html).not.toContain('555-010-0100')
     expect(html).not.toMatch(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)
     expect(html).not.toMatch(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/)
   })
