@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { fetchUserInfo, type UserInfo } from '../api/client'
 import SidePanel from './SidePanel'
 import './layout.css'
+import './print.css'
 
 // Matches the `max-width: 899px` breakpoint in layout.css.
 const DESKTOP_QUERY = '(min-width: 900px)'

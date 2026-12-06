@@ -228,20 +228,3 @@
 .load-state {
   margin: 1rem 0;
 }
-
-/* Print: only the page content (the resume) prints. */
-@media print {
-  .side-panel,
-  .topbar,
-  .scrim,
-  .print-button,
-  .load-state button {
-    display: none !important;
-  }
-
-  .content {
-    margin-left: 0;
-    padding: 0;
-    max-width: none;
-  }
-}

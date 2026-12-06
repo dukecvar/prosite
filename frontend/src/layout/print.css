@@ -1,0 +1,43 @@
+/* Print: only the page content (the resume) prints. */
+@media print {
+  /* Force readable light output in any theme (browsers drop backgrounds when printing).
+     html:root[...] (0,2,1) beats the :root[data-theme] / :root:not([data-theme]) token rules (0,2,0). */
+  html:root,
+  html:root[data-theme],
+  html:root:not([data-theme]) {
+    --bg: #fff;
+    --panel: #fff;
+    --text: #000;
+    --accent: #000;
+    --muted: #333;
+    --border: #999;
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  a {
+    color: #000;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+  }
+
+  .side-panel,
+  .topbar,
+  .scrim,
+  .print-button,
+  .load-state button {
+    display: none !important;
+  }
+
+  .content {
+    margin-left: 0;
+    padding: 0;
+    max-width: none;
+  }
+}
