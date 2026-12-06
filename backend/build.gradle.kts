@@ -19,10 +19,18 @@ dependencies {
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
+    implementation("org.jetbrains.exposed:exposed-core:1.6.1")
+    implementation("org.jetbrains.exposed:exposed-jdbc:1.6.1")
+    implementation("org.jetbrains.exposed:exposed-java-time:1.6.1")
+    implementation("com.zaxxer:HikariCP:7.1.0")
+    implementation("org.postgresql:postgresql:42.7.15")
+    implementation("org.flywaydb:flyway-core:13.13.0")
+    implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
     implementation("ch.qos.logback:logback-classic:1.6.8")
 
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
     testImplementation(kotlin("test"))
+    testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
 }
 
 kotlin {
