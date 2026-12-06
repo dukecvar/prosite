@@ -11,7 +11,7 @@ import io.ktor.server.routing.routing
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ErrorDto(val code: String, val message: String)
+data class ErrorDto(val error: String, val message: String)
 
 fun Application.module() {
     install(ContentNegotiation) { json() }
