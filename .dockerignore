@@ -1,0 +1,11 @@
+.git
+.superpowers
+.idea
+.claude
+.DS_Store
+docs
+deploy/.env
+**/node_modules
+**/build
+**/.gradle
+frontend/dist
