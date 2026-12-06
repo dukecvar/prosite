@@ -53,7 +53,7 @@ class FakeRepo(
 }
 
 fun testServices(repo: ContentRepository = FakeRepo()): Services =
-    Services(ContentService(repo), AppConfig.fromEnv(emptyMap()))
+    Services(ContentService(repo), AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused")))
 
 private fun ApplicationTestBuilder.setup(repo: FakeRepo) {
     application { module(testServices(repo)) }

@@ -13,6 +13,10 @@ import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 import io.ktor.server.routing.routing
 import dev.dukecvar.prosite.Services
+import io.ktor.server.application.log
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.uri
+import kotlinx.coroutines.CancellationException
 import java.io.File
 
 fun Application.module(services: Services) {
@@ -33,11 +37,18 @@ fun Application.module(services: Services) {
     }
     install(ContentNegotiation) { json() }
     install(StatusPages) {
-        exception<Throwable> { call, _ ->
+        exception<Throwable> { call, cause ->
+            if (cause is CancellationException) throw cause
+            call.application.log.error("Unhandled exception on ${call.request.httpMethod.value} ${call.request.uri}", cause)
             call.respond(HttpStatusCode.InternalServerError, ErrorDto("internal", "Something went wrong"))
         }
     }
-    val index = File(services.config.staticDir, "index.html").takeIf { it.isFile }?.readText()
+    val indexFile = File(services.config.staticDir, "index.html")
+    val index = indexFile.takeIf { it.isFile }?.readText()
+        ?: run {
+            log.warn("index.html not found at ${indexFile.absolutePath}; serving a minimal built-in shell")
+            null
+        }
         ?: "<!doctype html><html><head><!--app-head--></head><body><div id=\"root\"><!--app-body--></div></body></html>"
     val injector = MetaInjector(index, services.content, services.config.siteUrl)
     routing {
