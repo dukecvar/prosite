@@ -55,6 +55,20 @@
   color-scheme: light;
 }
 
+/* First-paint fix: before React sets data-theme (CSP forbids inline scripts),
+   follow the OS preference so light-OS users do not see a dark flash. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f7f8fa;
+    --panel: #ffffff;
+    --text: #1a202c;
+    --accent: #0f766e;
+    --muted: #4a5568;
+    --border: #d9dee6;
+    color-scheme: light;
+  }
+}
+
 html {
   font-size: 16.5px;
 }
