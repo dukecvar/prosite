@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './csp'
 
 test('about loads by default with name in panel', async ({ page }) => {
   await page.goto('/')
