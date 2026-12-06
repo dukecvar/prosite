@@ -12,7 +12,7 @@ export default function SidePanel({ info, open }: { info: UserInfo; open: boolea
         <img className="panel-profile" src="/img/profile.jpg" alt={info.name} width={96} height={96} />
       </div>
       <div className="panel-id">
-        <h1 className="panel-name">{info.name}</h1>
+        <h2 className="panel-name">{info.name}</h2>
         <ul className="panel-titles">
           {info.titles.map((t) => (
             <li key={t}>{t}</li>
