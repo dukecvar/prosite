@@ -30,13 +30,17 @@ function build(
     },
     {
       label: 'Projects',
-      children: projects.map((p) =>
-        p.url ? { label: p.name, href: p.url } : { label: p.name, to: `/projects/${p.slug}` },
-      ),
+      children: [
+        { label: 'All projects', to: '/projects' },
+        ...projects.map((p) =>
+          p.url ? { label: p.name, href: p.url } : { label: p.name, to: `/projects/${p.slug}` },
+        ),
+      ],
     },
     {
       label: 'Contact',
       children: [
+        { label: 'Contact details', to: '/contact' },
         { label: 'LinkedIn', href: urlFor('LinkedIn', LINKEDIN) },
         { label: 'GitHub', href: urlFor('GitHub', GITHUB) },
         { label: 'Email', disabled: true, note: 'Verify to view' },

@@ -18,6 +18,19 @@ test('hover over Resume reveals Brief and Full, and clicking Brief shows the bri
   await expect(page.getByRole('heading', { name: 'Resume (brief)' })).toBeVisible()
 })
 
+test('projects and contact pages are reachable from the nav', async ({ page }) => {
+  await page.goto('/about')
+  const nav = page.getByRole('navigation', { name: 'Primary' })
+  await nav.getByRole('button', { name: 'Projects' }).hover()
+  await nav.getByRole('link', { name: 'All projects' }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible()
+  await nav.getByRole('button', { name: 'Contact' }).hover()
+  await nav.getByRole('link', { name: 'Contact details' }).click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('heading', { name: 'Contact', level: 1 })).toBeVisible()
+})
+
 test('theme toggle switches data-theme and survives reload', async ({ page }) => {
   await page.goto('/about')
   const html = page.locator('html')

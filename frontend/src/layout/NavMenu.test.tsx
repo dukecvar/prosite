@@ -64,4 +64,21 @@ describe('NavMenu', () => {
     expect(within(email.parentElement!).queryByRole('link')).toBeNull()
     expect(document.body.textContent).not.toContain('@')
   })
+
+  it('Projects and Contact each start with an internal link to their index page', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Projects' }))
+    const all = screen.getByRole('link', { name: 'All projects' })
+    expect(all).toHaveAttribute('href', '/projects')
+    expect(all).not.toHaveAttribute('target')
+    expect(screen.getAllByRole('link').map((l) => l.textContent).slice(1, 4)).toEqual([
+      'All projects',
+      'BridgeSpeak.ai',
+      'DinkyLink',
+    ])
+    await userEvent.click(screen.getByRole('button', { name: 'Contact' }))
+    const details = screen.getByRole('link', { name: 'Contact details' })
+    expect(details).toHaveAttribute('href', '/contact')
+    expect(details).not.toHaveAttribute('target')
+  })
 })
