@@ -96,7 +96,7 @@ class ApiRoutesTest {
     @Test
     fun `brief returns contentMd with ETag and Cache-Control`() = testApplication {
         setup(FakeRepo())
-        val r = client.get("/api/resume/brief")
+        val r = client.get("/api/resumes/current/brief")
         assertEquals(HttpStatusCode.OK, r.status)
         assertTrue(r.bodyAsText().contains("\"contentMd\":\"# Brief\""))
         val etag = r.headers[HttpHeaders.ETag]
@@ -108,16 +108,24 @@ class ApiRoutesTest {
     @Test
     fun `brief returns 304 when If-None-Match matches`() = testApplication {
         setup(FakeRepo())
-        val etag = client.get("/api/resume/brief").headers[HttpHeaders.ETag]
+        val etag = client.get("/api/resumes/current/brief").headers[HttpHeaders.ETag]
         assertNotNull(etag)
-        val r = client.get("/api/resume/brief") { header(HttpHeaders.IfNoneMatch, etag) }
+        val r = client.get("/api/resumes/current/brief") { header(HttpHeaders.IfNoneMatch, etag) }
         assertEquals(HttpStatusCode.NotModified, r.status)
     }
 
     @Test
     fun `full returns 404 not_found when no current full resume`() = testApplication {
         setup(FakeRepo())
-        val r = client.get("/api/resume/full")
+        val r = client.get("/api/resumes/current/full")
+        assertEquals(HttpStatusCode.NotFound, r.status)
+        assertTrue(r.bodyAsText().contains("\"error\":\"not_found\""))
+    }
+
+    @Test
+    fun `old resume path returns json 404`() = testApplication {
+        setup(FakeRepo())
+        val r = client.get("/api/resume/brief")
         assertEquals(HttpStatusCode.NotFound, r.status)
         assertTrue(r.bodyAsText().contains("\"error\":\"not_found\""))
     }

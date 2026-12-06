@@ -47,8 +47,8 @@ fun Route.apiRoutes(services: Services) {
             val info = services.content.userInfo()
             if (info == null) call.respond(HttpStatusCode.NotFound, notFound) else call.respond(info)
         }
-        get("/resume/brief") { respondResume(services, ResumeType.brief) }
-        get("/resume/full") { respondResume(services, ResumeType.full) }
+        get("/resumes/current/brief") { respondResume(services, ResumeType.brief) }
+        get("/resumes/current/full") { respondResume(services, ResumeType.full) }
         // Catch-all for unmatched /api/* paths. More specific routes above win; this group is
         // registered before the SPA fallback so API misses never return HTML.
         route("{...}") {
