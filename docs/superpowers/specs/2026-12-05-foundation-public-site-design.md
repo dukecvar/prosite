@@ -89,7 +89,7 @@ React Router paths: `/about`, `/resume/brief`, `/resume/full`, `/projects`, `/pr
 
 ## 5. Data model (Flyway)
 
-- `profile`: a single row with `name`, `titles` (array), `location`, `bio_md`, `summary_md`, `email`, `phone`. Email and phone are never returned by A's API.
+- `profile`: a single row with `name`, `titles` (array), `location`, `bio_md`, `summary_md`, `linkedin_url`, `github_url`, `email`, `phone`. Email and phone are never returned by A's API.
 - `projects`: `id`, `slug`, `name`, `url`, `description`, `sort_order`.
 - `resumes`: `id`, `type` (`master`, `brief` or `full`), `content_md`, `is_current`, `created_at`. This shape lets C add dynamic types and the "mark old" behavior without a redesign.
 - A seed migration loads placeholder content. Until C exists, brief and full markdown are hand-authored in the DB, and B's editor will later edit the same tables.
