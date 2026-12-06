@@ -99,16 +99,16 @@ docs/system-diagram.md
 ```kotlin
 enum class ResumeType { master, brief, full }
 data class ProfileRow(val name: String, val titles: List<String>, val location: String, val bioMd: String, val summaryMd: String, val linkedinUrl: String, val githubUrl: String, val email: String, val phone: String)
-data class ProjectRow(val slug: String, val name: String, val url: String, val description: String)
+data class ProjectRow(val slug: String, val name: String, val url: String?, val description: String)
 data class ResumeRow(val type: ResumeType, val contentMd: String, val updatedAt: java.time.Instant)
 interface ContentRepository { fun profile(): ProfileRow?; fun projects(): List<ProjectRow>; fun currentResume(type: ResumeType): ResumeRow? }
 class ExposedContentRepository(db: Database) : ContentRepository
 ```
-- Schema per spec section 5: `profile` (single row enforced by `id smallint primary key check (id = 1)`; adds `linkedin_url`, `github_url`), `projects` (`sort_order`), `resumes` (`type`, `content_md`, `is_current boolean`, `created_at timestamptz`).
+- Schema per spec section 5: `profile` (single row enforced by `id smallint primary key check (id = 1)`; adds `linkedin_url`, `github_url`), `projects` (`sort_order`; `url` is nullable because DinkyLink is not public yet), `resumes` (`type`, `content_md`, `is_current boolean`, `created_at timestamptz`).
 
 - [ ] **Step 1: Write failing tests** in `ContentRepositoryTest` (shared container): `profile returns seeded Duke Cvar with three-part location`, `projects are ordered by sort_order with BridgeSpeak.ai first then DinkyLink`, `currentResume returns brief and full but ignores rows with is_current=false`, `currentResume master returns null until inserted` (assert seed leaves master absent only if you do not seed it; seed brief and full only).
 - [ ] **Step 2: Run** `./gradlew test --tests '*ContentRepositoryTest*'`. Expected: FAIL.
-- [ ] **Step 3: Write V1 and the Exposed tables, repository and `connectAndMigrate`.** V2 seeds: name `Duke Cvar`; location `Fort Collins, Colorado · Denver (hybrid) · Remote`; LinkedIn `https://www.linkedin.com/in/dukecvar/`; GitHub `https://github.com/dukecvar`; placeholder titles, bio, summary, brief and full markdown clearly worded as placeholder text; email `dukecvar@gmail.com`; phone a fake placeholder number. **Ask Duke for the BridgeSpeak.ai and DinkyLink URLs before writing the project seed rows.**
+- [ ] **Step 3: Write V1 and the Exposed tables, repository and `connectAndMigrate`.** V2 seeds: name `Duke Cvar`; location `Fort Collins, Colorado · Denver (hybrid) · Remote`; LinkedIn `https://www.linkedin.com/in/dukecvar/`; GitHub `https://github.com/dukecvar`; placeholder titles, bio, summary, brief and full markdown clearly worded as placeholder text; email `dukecvar@gmail.com`; phone a fake placeholder number. Project seeds: BridgeSpeak.ai (slug `bridgespeak`, url `https://bridgespeak.ai`) and DinkyLink (slug `dinkylink`, url NULL, description says it is not public yet).
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(backend): schema, seed data and content repository`.
 
@@ -121,7 +121,7 @@ class ExposedContentRepository(db: Database) : ContentRepository
 **Interfaces:**
 - Produces (all `@Serializable`):
 ```kotlin
-data class ProjectDto(val slug: String, val name: String, val url: String, val description: String)
+data class ProjectDto(val slug: String, val name: String, val url: String?, val description: String)
 data class LinkDto(val label: String, val url: String)
 data class UserInfoDto(val name: String, val titles: List<String>, val location: String, val bioMd: String, val summaryMd: String, val projects: List<ProjectDto>, val links: List<LinkDto>)
 data class ResumeDto(val type: String, val contentMd: String, val updatedAt: String)
@@ -195,12 +195,12 @@ data class ErrorDto(val error: String, val message: String)
 **Interfaces:**
 - Consumes: `UserInfoDto`, `ResumeDto`, `ErrorDto` types from `schema.d.ts` (run `gen:api` against a running backend).
 - Produces: `fetchUserInfo(): Promise<UserInfo>`, `fetchResume(type: 'brief' | 'full'): Promise<Resume>`; both throw `ApiError(status: number, code: string, message: string)` on non-2xx, parsed from the `{error,message}` body.
-- Produces: `navItems: NavItem[]` where `NavItem = { label: string; to?: string; href?: string; children?: NavItem[] }`: About; Resume > Brief, Full; Projects > BridgeSpeak.ai, DinkyLink (external `href`s from `userInfo.projects`); Contact > LinkedIn, GitHub (external), Email ("Verify to view", disabled). Dynamic Resume, Message Me, Login are absent.
+- Produces: `navItems: NavItem[]` where `NavItem = { label: string; to?: string; href?: string; children?: NavItem[] }`: About; Resume > Brief, Full; Projects > BridgeSpeak.ai, DinkyLink (a project with a non-null `url` links out via `href`; one with a null `url`, i.e. DinkyLink today, links to its internal `/projects/:slug` page); Contact > LinkedIn, GitHub (external), Email ("Verify to view", disabled). Dynamic Resume, Message Me, Login are absent.
 - Produces: `Shell` renders `SidePanel` (profile image on banner, name, titles, location, `NavMenu`, an empty `<div data-testid="captcha-slot">`, theme toggle) plus `<Outlet/>`; width 280px on desktop and a hamburger/drawer below 900px.
 
 - [ ] **Step 1: Write failing tests**: `NavMenu shows only top-level items until hovered, then reveals children`; `children also expand on keyboard focus and on tap (aria-expanded toggles)`; `nav contains no Dynamic Resume, Message Me or Login`; `external links open with rel=noopener`; `Shell shows name titles and location from userinfo`; `hamburger opens and closes the drawer on narrow viewports`.
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL.
-- [ ] **Step 3: Implement the client, nav, panel and shell**, plus the placeholder `public/img/profile.jpg` and `banner.jpg` (any neutral generated images; Duke replaces them with the LinkedIn ones).
+- [ ] **Step 3: Implement the client, nav, panel and shell**, plus the placeholder `public/img/profile.jpg` and `banner.jpg` (any neutral generated images; LinkedIn is login-walled so Duke supplies the real photos later and replaces these files).
 - [ ] **Step 4: Run tests.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(frontend): api client and left-panel layout`.
 
@@ -214,7 +214,7 @@ data class ErrorDto(val error: String, val message: String)
 - Produces: `Markdown({source}: {source: string})` using react-markdown with no raw HTML. `LoadState({loading, error, onRetry, children})` shows a spinner, a friendly message with a Retry button on error, or the children.
 - Produces routes: `/` redirects to `/about`; `/about`, `/resume/brief`, `/resume/full`, `/projects`, `/projects/:slug`, `/contact`, `*` -> NotFound. `Resume` has a Print/PDF button calling `window.print()`, and `@media print` CSS hides the panel and controls.
 
-- [ ] **Step 1: Write failing tests**: `About renders summary and bio markdown`; `Resume shows the retry state on a 404 and refetches when Retry is clicked` (Review Focus 4); `Resume brief and full call fetchResume with the right type`; `Projects lists both project cards linking to /projects/:slug`; `ProjectDetail shows the description and external link, and NotFound for an unknown slug`; `Contact shows LinkedIn and GitHub links and the Verify to view placeholder with no email or phone in the DOM`; `unknown route renders NotFound`.
+- [ ] **Step 1: Write failing tests**: `About renders summary and bio markdown`; `Resume shows the retry state on a 404 and refetches when Retry is clicked` (Review Focus 4); `Resume brief and full call fetchResume with the right type`; `Projects lists both project cards linking to /projects/:slug`; `ProjectDetail shows the description and external link when url is set, shows a "not public yet" note and no link when url is null, and NotFound for an unknown slug`; `Contact shows LinkedIn and GitHub links and the Verify to view placeholder with no email or phone in the DOM`; `unknown route renders NotFound`.
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL.
 - [ ] **Step 3: Implement components and pages.**
 - [ ] **Step 4: Run tests.** Expected: PASS. Also run `npx tsc --noEmit` and expect no errors.
