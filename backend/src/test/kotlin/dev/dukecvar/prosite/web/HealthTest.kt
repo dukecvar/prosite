@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 class HealthTest {
     @Test
     fun `health returns ok`() = testApplication {
-        application { module() }
+        application { module(testServices()) }
         val response = client.get("/api/health")
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("""{"status":"ok"}""", response.bodyAsText())

@@ -13,7 +13,7 @@ class ErrorHandlingTest {
     @Test
     fun `unhandled exception returns 500 with error and message keys`() = testApplication {
         application {
-            module()
+            module(testServices())
             routing { get("/boom") { error("boom") } }
         }
         val response = client.get("/boom")
