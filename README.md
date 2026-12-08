@@ -12,7 +12,7 @@ The professional website for dukecvar.dev, aimed at recruiters and employers: an
 
 | Layer | Technology |
 |---|---|
-| Backend | Kotlin, Ktor (Netty), Exposed, Flyway, HikariCP, JDK 21 |
+| Backend | Kotlin, Ktor (Netty), Exposed, Flyway, HikariCP, JDK 25 |
 | Frontend | React 18, TypeScript, Vite, react-router, vitest, Playwright |
 | Database | Postgres 16 |
 | Proxy | Caddy 2 (optional automatic HTTPS) |
@@ -21,7 +21,7 @@ The professional website for dukecvar.dev, aimed at recruiters and employers: an
 
 ## Prerequisites
 
-- JDK 21 (Gradle auto-provisions it through the foojay toolchain resolver if you do not have one)
+- JDK 25 (Gradle auto-provisions it through the foojay toolchain resolver if you do not have one)
 - Node 22
 - Docker with Compose v2 (also required by the backend tests, via Testcontainers)
 - Postgres 16, run through Docker (see below); no local install needed

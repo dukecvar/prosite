@@ -6,7 +6,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:21-jdk-alpine AS backend
+FROM eclipse-temurin:25-jdk-alpine AS backend
 WORKDIR /backend
 COPY backend/gradlew backend/settings.gradle.kts backend/build.gradle.kts ./
 COPY backend/gradle ./gradle
@@ -16,7 +16,7 @@ RUN ./gradlew --no-daemon dependencies > /dev/null
 COPY backend/src ./src
 RUN ./gradlew --no-daemon installDist -x test
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=backend /backend/build/install/prosite-backend/ /app/
