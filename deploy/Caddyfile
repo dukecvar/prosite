@@ -1,0 +1,4 @@
+{$SITE_ADDRESS::80} {
+	# The app sets its own security headers (CSP, HSTS, ...); do not add duplicates here.
+	reverse_proxy app:8080
+}

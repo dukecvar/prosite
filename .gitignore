@@ -1,0 +1,10 @@
+.superpowers/
+.idea/
+.DS_Store
+build/
+.gradle/
+node_modules/
+dist/
+deploy/.env
+playwright-report/
+test-results/

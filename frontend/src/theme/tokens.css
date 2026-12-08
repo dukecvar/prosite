@@ -1,0 +1,92 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+}
+
+:root {
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 8px;
+}
+
+/* Dark is the default; light applies when data-theme=light. */
+:root,
+:root[data-theme='dark'] {
+  --bg: #0f1419;
+  --panel: #151b23;
+  --text: #e6e9ee;
+  --accent: #2dd4bf;
+  --muted: #9aa4b2;
+  --border: #263040;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --text: #1a202c;
+  --accent: #0f766e;
+  --muted: #4a5568;
+  --border: #d9dee6;
+  color-scheme: light;
+}
+
+/* First-paint fix: before React sets data-theme (CSP forbids inline scripts),
+   follow the OS preference so light-OS users do not see a dark flash. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f7f8fa;
+    --panel: #ffffff;
+    --text: #1a202c;
+    --accent: #0f766e;
+    --muted: #4a5568;
+    --border: #d9dee6;
+    color-scheme: light;
+  }
+}
+
+html {
+  font-size: 16.5px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+}
