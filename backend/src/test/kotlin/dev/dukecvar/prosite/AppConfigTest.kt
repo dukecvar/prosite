@@ -29,4 +29,70 @@ class AppConfigTest {
         assertEquals("", c.dbUser)
         assertEquals("", c.dbPassword)
     }
+
+    @Test
+    fun `malformed ADMIN_GITHUB_ID gives a clear message`() {
+        val e = assertFailsWith<IllegalStateException> {
+            AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "ADMIN_GITHUB_ID" to "abc"))
+        }
+        assertTrue("ADMIN_GITHUB_ID" in e.message!! && "abc" in e.message!!, e.message)
+    }
+
+    @Test
+    fun `auth and captcha are disabled by default`() {
+        val c = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x"))
+        assertEquals(false, c.loginEnabled)
+        assertEquals(false, c.captchaEnabled)
+        assertEquals("X-Forwarded-For", c.clientIpHeader)
+    }
+
+    @Test
+    fun `login is enabled only with admin id, github credentials and a 32-char cookie secret`() {
+        val full = mapOf(
+            "DB_URL" to "jdbc:x",
+            "ADMIN_GITHUB_ID" to "4242",
+            "GITHUB_CLIENT_ID" to "gh-id",
+            "GITHUB_CLIENT_SECRET" to "gh-secret",
+            "COOKIE_SECRET" to "a".repeat(32),
+        )
+        assertEquals(true, AppConfig.fromEnv(full).loginEnabled)
+        val short = full + ("COOKIE_SECRET" to "a".repeat(31)) +
+            ("TURNSTILE_SITE_KEY" to "site") + ("TURNSTILE_SECRET_KEY" to "secret")
+        val c = AppConfig.fromEnv(short)
+        assertEquals(false, c.loginEnabled)
+        assertEquals(false, c.captchaEnabled)
+        assertEquals(null, c.cookieSecretBytes)
+    }
+
+    @Test
+    fun `captcha needs both turnstile keys and a valid cookie secret`() {
+        val base = mapOf("DB_URL" to "jdbc:x", "COOKIE_SECRET" to "b".repeat(40))
+        assertEquals(true, AppConfig.fromEnv(base + mapOf(
+            "TURNSTILE_SITE_KEY" to "site", "TURNSTILE_SECRET_KEY" to "secret",
+        )).captchaEnabled)
+        assertEquals(false, AppConfig.fromEnv(base + ("TURNSTILE_SITE_KEY" to "site")).captchaEnabled)
+    }
+
+    @Test
+    fun `blank optional values count as unset`() {
+        val c = AppConfig.fromEnv(mapOf(
+            "DB_URL" to "jdbc:x",
+            "ADMIN_GITHUB_ID" to "  ",
+            "COOKIE_SECRET" to "",
+            "CLIENT_IP_HEADER" to " ",
+        ))
+        assertEquals(null, c.adminGithubId)
+        assertEquals(null, c.cookieSecret)
+        assertEquals("X-Forwarded-For", c.clientIpHeader)
+    }
+
+    @Test
+    fun `siteOrigin and secureCookies derive from SITE_URL`() {
+        val a = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "SITE_URL" to "https://dukecvar.dev/"))
+        assertEquals("https://dukecvar.dev", a.siteOrigin)
+        assertEquals(true, a.secureCookies)
+        val b = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "SITE_URL" to "http://localhost:8080/x"))
+        assertEquals("http://localhost:8080", b.siteOrigin)
+        assertEquals(false, b.secureCookies)
+    }
 }
