@@ -32,7 +32,8 @@
 - `GET /api/auth/me` returns `{ loggedIn, loginEnabled }` and omits the optional `login` name, because the GitHub login is not stored. The frontend needs `loginEnabled` to hide "Login" when it is off.
 - The ETag and 304 handling from A is removed from the resume endpoints, because the spec makes those responses `private, no-store`.
 - `{{ email }}` (spaces inside the braces) is accepted as well as `{{email}}`.
-- An update body with no recognised fields returns 422 with an empty `fields` map.
+- An update body with no recognised fields returns 422 with `fields: {"_": "No fields to update."}`.
+- All message fields are trimmed (outer whitespace only) before validation and storage.
 - The message rate limit counts only messages that pass validation.
 
 ## Review Focus
