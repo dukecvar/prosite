@@ -195,7 +195,7 @@ Status: the compose file has not yet been exercised end to end with Compose v2, 
 
 Messages are limited to 5 per hour per client IP. The counters live in memory, so they reset when the app restarts. The IP is read from the header named by `CLIENT_IP_HEADER` (default `X-Forwarded-For`), taking the last entry, and falls back to the socket address when the header is absent.
 
-- **Caddy as the only ingress** (port-forward, or Caddy's automatic HTTPS): the default is right, because Caddy appends the real peer address to `X-Forwarded-For` and the app trusts the last entry.
+- **Caddy as the only ingress** (port-forward, or Caddy's automatic HTTPS): the default is right, because Caddy 2.10 without `trusted_proxies` treats an incoming `X-Forwarded-For` as untrusted and replaces it with the real peer address (it does not append), so the last entry is trustworthy when Caddy is the sole ingress.
 - **Cloudflare Tunnel in front of Caddy:** set `CLIENT_IP_HEADER=CF-Connecting-IP`. Otherwise the last `X-Forwarded-For` entry is the tunnel, not the visitor.
 - **Spoofing:** only trust a header your own ingress sets or overwrites. If the app port can be reached by anything that does not go through that ingress, a client can send any value and dodge the limit. Compose publishes only Caddy's ports, so keep it that way.
 

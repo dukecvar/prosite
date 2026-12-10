@@ -27,6 +27,8 @@ flowchart LR
     end
 
     Browser --> Ingress
+    Browser -->|widget script, iframe| Turnstile
+    Browser -->|authorize redirect| GitHub
     Browser -. direct .-> Caddy
     Ingress --> Caddy
     Caddy --> Api
