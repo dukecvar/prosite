@@ -365,13 +365,6 @@ export interface paths {
                         "application/json": components["schemas"]["dev.dukecvar.prosite.web.ResumeDto"];
                     };
                 };
-                /** @description ETag matched If-None-Match */
-                304: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -422,13 +415,6 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["dev.dukecvar.prosite.web.ResumeDto"];
                     };
-                };
-                /** @description ETag matched If-None-Match */
-                304: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
                 };
                 404: {
                     headers: {
@@ -541,6 +527,13 @@ export interface components {
             /** String */
             token: string;
         };
+        /** ContactDto */
+        "dev.dukecvar.prosite.web.ContactDto": {
+            /** String */
+            email: string;
+            /** String */
+            phone: string;
+        };
         /** ErrorDto */
         "dev.dukecvar.prosite.web.ErrorDto": {
             /** String */
@@ -596,6 +589,9 @@ export interface components {
         "dev.dukecvar.prosite.web.UserInfoDto": {
             /** String */
             bioMd: string;
+            /** String */
+            captchaSiteKey?: null | string;
+            contact?: null | components["schemas"]["dev.dukecvar.prosite.web.ContactDto"];
             /** ArrayList<LinkDto> */
             links: components["schemas"]["dev.dukecvar.prosite.web.LinkDto"][];
             /** String */

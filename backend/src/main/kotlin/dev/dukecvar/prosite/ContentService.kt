@@ -7,7 +7,11 @@ import dev.dukecvar.prosite.auth.SessionStore
 import dev.dukecvar.prosite.auth.TurnstileVerifier
 import dev.dukecvar.prosite.db.ContentRepository
 import dev.dukecvar.prosite.db.MessageStore
+import dev.dukecvar.prosite.db.ProfileRow
+import dev.dukecvar.prosite.db.ProjectRow
+import dev.dukecvar.prosite.db.ResumeRow
 import dev.dukecvar.prosite.db.ResumeType
+import dev.dukecvar.prosite.web.ContactDto
 import dev.dukecvar.prosite.web.LinkDto
 import dev.dukecvar.prosite.web.ProjectDto
 import dev.dukecvar.prosite.web.ResumeDto
@@ -16,38 +20,50 @@ import java.time.Clock
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
-/** Public content, cached in memory until [invalidate]. Never exposes email or phone. */
+/**
+ * Public content. Caches raw rows (placeholders and contact values untouched) until [invalidate];
+ * placeholder substitution happens per request so a filled string is never shared between viewers.
+ */
 class ContentService(private val repo: ContentRepository) {
-    @Volatile
-    private var userInfoCache: UserInfoDto? = null
-    private val resumeCache = ConcurrentHashMap<ResumeType, ResumeDto>()
+    private class RawProfile(val profile: ProfileRow, val projects: List<ProjectRow>)
 
-    fun userInfo(): UserInfoDto? {
-        userInfoCache?.let { return it }
-        val p = repo.profile() ?: return null
-        val dto = UserInfoDto(
+    @Volatile
+    private var profileCache: RawProfile? = null
+    private val resumeCache = ConcurrentHashMap<ResumeType, ResumeRow>()
+
+    fun userInfo(revealContact: Boolean = false): UserInfoDto? {
+        val raw = profileCache ?: run {
+            val p = repo.profile() ?: return null
+            RawProfile(p, repo.projects()).also { profileCache = it }
+        }
+        val p = raw.profile
+        val email = if (revealContact) p.email else null
+        val phone = if (revealContact) p.phone else null
+        return UserInfoDto(
             name = p.name,
             titles = p.titles,
             location = p.location,
-            bioMd = p.bioMd,
-            summaryMd = p.summaryMd,
-            projects = repo.projects().map { ProjectDto(it.slug, it.name, it.url, it.description) },
+            bioMd = Placeholders.fill(p.bioMd, email, phone),
+            summaryMd = Placeholders.fill(p.summaryMd, email, phone),
+            projects = raw.projects.map { ProjectDto(it.slug, it.name, it.url, it.description) },
             links = listOf(LinkDto("LinkedIn", p.linkedinUrl), LinkDto("GitHub", p.githubUrl)),
+            contact = if (revealContact) ContactDto(p.email, p.phone) else null,
         )
-        userInfoCache = dto
-        return dto
     }
 
-    fun resume(type: ResumeType): ResumeDto? {
-        resumeCache[type]?.let { return it }
-        val r = repo.currentResume(type) ?: return null
-        val dto = ResumeDto(type.name, r.contentMd, r.updatedAt.toString())
-        resumeCache[type] = dto
-        return dto
+    fun resume(type: ResumeType, revealContact: Boolean = false): ResumeDto? {
+        val r = resumeCache[type] ?: run {
+            val row = repo.currentResume(type) ?: return null
+            resumeCache[type] = row
+            row
+        }
+        // Contact values live only in the profile row; fetched uncached-safe from the raw cache.
+        val p = if (revealContact) (profileCache?.profile ?: repo.profile()) else null
+        return ResumeDto(type.name, Placeholders.fill(r.contentMd, p?.email, p?.phone), r.updatedAt.toString())
     }
 
     fun invalidate() {
-        userInfoCache = null
+        profileCache = null
         resumeCache.clear()
     }
 }

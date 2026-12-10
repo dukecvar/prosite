@@ -9,6 +9,9 @@ data class ProjectDto(val slug: String, val name: String, val url: String?, val 
 data class LinkDto(val label: String, val url: String)
 
 @Serializable
+data class ContactDto(val email: String, val phone: String)
+
+@Serializable
 data class UserInfoDto(
     val name: String,
     val titles: List<String>,
@@ -17,6 +20,8 @@ data class UserInfoDto(
     val summaryMd: String,
     val projects: List<ProjectDto>,
     val links: List<LinkDto>,
+    val contact: ContactDto? = null,
+    val captchaSiteKey: String? = null,
 )
 
 @Serializable

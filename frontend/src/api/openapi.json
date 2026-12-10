@@ -15,6 +15,24 @@
                 "title": "CaptchaVerifyDto",
                 "type": "object"
             },
+            "dev.dukecvar.prosite.web.ContactDto": {
+                "properties": {
+                    "email": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "phone"
+                ],
+                "title": "ContactDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.ErrorDto": {
                 "properties": {
                     "error": {
@@ -154,6 +172,23 @@
                     "bioMd": {
                         "title": "String",
                         "type": "string"
+                    },
+                    "captchaSiteKey": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "contact": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ContactDto"
+                            }
+                        ]
                     },
                     "links": {
                         "items": {
@@ -543,10 +578,6 @@
                         },
                         "headers": {}
                     },
-                    "304": {
-                        "description": "ETag matched If-None-Match",
-                        "headers": {}
-                    },
                     "404": {
                         "content": {
                             "application/json": {
@@ -585,10 +616,6 @@
                                 }
                             }
                         },
-                        "headers": {}
-                    },
-                    "304": {
-                        "description": "ETag matched If-None-Match",
                         "headers": {}
                     },
                     "404": {

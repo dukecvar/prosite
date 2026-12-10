@@ -43,15 +43,6 @@ class SecurityHeadersTest {
     }
 
     @Test
-    fun `headers on 304`() = testApplication {
-        application { module(testServices()) }
-        val etag = client.get("/api/resumes/current/brief").headers[HttpHeaders.ETag]!!
-        val r = client.get("/api/resumes/current/brief") { header(HttpHeaders.IfNoneMatch, etag) }
-        assertEquals(HttpStatusCode.NotModified, r.status)
-        assertHeaders(r)
-    }
-
-    @Test
     fun `HEAD works with headers`() = testApplication {
         application { module(testServices()) }
         val r = client.head("/api/health")
