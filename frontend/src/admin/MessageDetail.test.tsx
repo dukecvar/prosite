@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -21,7 +21,7 @@ const base: Message = {
 }
 
 function setup(session: Session = loggedOutSession) {
-  render(
+  return render(
     <SessionContext.Provider value={session}>
       <MemoryRouter initialEntries={['/admin/messages/7']}>
         <Routes>
@@ -73,6 +73,18 @@ it('marks an unread message read on open and refreshes unread', async () => {
   expect(await screen.findByRole('button', { name: 'Mark as unread' })).toBeInTheDocument()
   expect(api.setMessageRead).toHaveBeenCalledWith(7, true)
   expect(refreshUnread).toHaveBeenCalledTimes(1)
+})
+
+it('refreshes unread even if the view unmounts while the auto mark-read is in flight', async () => {
+  const refreshUnread = vi.fn().mockResolvedValue(undefined)
+  let resolve!: (m: Message) => void
+  api.fetchMessage.mockResolvedValue({ ...base, read: false })
+  api.setMessageRead.mockReturnValue(new Promise<Message>((r) => (resolve = r)))
+  const { unmount } = setup({ ...loggedOutSession, refreshUnread })
+  await waitFor(() => expect(api.setMessageRead).toHaveBeenCalledWith(7, true))
+  unmount()
+  resolve({ ...base, read: true })
+  await waitFor(() => expect(refreshUnread).toHaveBeenCalledTimes(1))
 })
 
 it('does not mark an already-read message on open', async () => {

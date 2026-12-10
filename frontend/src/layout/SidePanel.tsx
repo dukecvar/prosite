@@ -19,6 +19,8 @@ export default function SidePanel({ info, open }: { info: UserInfo; open: boolea
   const onLogout = async () => {
     try {
       await logout()
+    } catch {
+      // the refresh below shows whether the session actually ended
     } finally {
       await Promise.all([refreshMe(), refreshInfo()])
       navigate('/about')

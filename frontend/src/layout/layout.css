@@ -251,3 +251,8 @@
 .load-state {
   margin: 1rem 0;
 }
+
+.field-error {
+  color: var(--danger, #b00020);
+  font-size: 0.9rem;
+}

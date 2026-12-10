@@ -31,8 +31,8 @@ function Loaded({ id }: { id: number }) {
         if (!message.read) {
           setMessageRead(id, true).then(
             (updated) => {
-              if (cancelled) return
-              setState({ loading: false, error: null, message: updated })
+              // The server state changed even if this view is gone, so the badge must catch up.
+              if (!cancelled) setState({ loading: false, error: null, message: updated })
               void session.refreshUnread()
             },
             () => {

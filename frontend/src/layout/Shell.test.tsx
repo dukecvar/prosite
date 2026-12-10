@@ -142,6 +142,20 @@ describe('Shell', () => {
     expect(spy.mock.calls.some((c) => c[0] === '/api/auth/logout' && c[1]?.method === 'POST')).toBe(true)
   })
 
+  it('a failed logout is not an unhandled rejection and still refreshes and navigates', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url === '/api/auth/logout') return new Response('boom', { status: 500 })
+      if (url === '/api/auth/me') return json({ loggedIn: true, loginEnabled: true })
+      if (url === '/api/messages') return json({ messages: [], unread: 0 })
+      return json(info)
+    })
+    renderShell('/who')
+    await userEvent.click(await screen.findByRole('button', { name: 'Logout' }))
+    expect(await screen.findByText('about page')).toBeInTheDocument()
+    expect(spy.mock.calls.filter((c) => c[0] === '/api/auth/me').length).toBeGreaterThan(1)
+  })
+
   it('renders the site when /api/auth/me fails', async () => {
     mockFetch({ me: 'fail' })
     renderShell()

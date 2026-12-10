@@ -23,11 +23,6 @@
   gap: 1rem;
 }
 
-.field-error {
-  color: var(--danger, #b00020);
-  font-size: 0.9rem;
-}
-
 .admin-project {
   display: flex;
   flex-direction: column;
