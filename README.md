@@ -77,6 +77,24 @@ BASE_URL=http://localhost:8080 npm run e2e
 
 The e2e target must serve the built frontend: either the Compose stack, or the dev setup above with `npm run build` run first and the backend started with `STATIC_DIR=<absolute path to frontend/dist>` (and `SITE_URL=http://localhost:8080`). The Vite dev server is not a valid target because the tests check server-injected meta tags in the raw HTML.
 
+The admin, captcha and Message Me flows (`e2e/admin.spec.ts`) are skipped unless `E2E_ADMIN=1` is set. They need the dev setup above with a fresh database (the inbox must start empty), internet access (the real Turnstile widget script loads from challenges.cloudflare.com; Cloudflare's always-pass test keys are used), and the backend pointed at the local GitHub/Turnstile stub that Playwright starts on `127.0.0.1:9099` (`e2e/stub-server.mjs`):
+
+```sh
+cd frontend && npm run build && cd ..
+DB_URL=jdbc:postgresql://localhost:5432/prosite DB_USER=prosite DB_PASSWORD=dev \
+STATIC_DIR=$PWD/frontend/dist SITE_URL=http://localhost:8080 \
+ADMIN_GITHUB_ID=4242 GITHUB_CLIENT_ID=x GITHUB_CLIENT_SECRET=y \
+TURNSTILE_SITE_KEY=1x00000000000000000000AA TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA \
+COOKIE_SECRET=$(openssl rand -hex 32) \
+GITHUB_WEB_BASE=http://localhost:9099 GITHUB_API_BASE=http://localhost:9099 \
+TURNSTILE_VERIFY_URL=http://localhost:9099/turnstile/siteverify \
+backend/gradlew -p backend run
+
+cd frontend && E2E_ADMIN=1 BASE_URL=http://localhost:8080 npx playwright test
+```
+
+The admin test edits the location and restores it afterwards. The e2e tests are not part of CI.
+
 Colima users on macOS need these variables for the backend tests:
 
 ```sh
