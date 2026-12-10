@@ -156,4 +156,25 @@ class ContentValidatorTest {
         val shortPhone = current.copy(phone = "12345")
         assertEquals(emptyMap(), ContentValidator.validate(shortPhone, UserInfoUpdateDto(bioMd = "id 12345678")))
     }
+
+    @Test
+    fun `leak guard covers all public text fields`() {
+        assertEquals("Contains your email address", v(UserInfoUpdateDto(location = "Mail me@example.com"))["location"])
+        assertEquals("Contains your phone number", v(UserInfoUpdateDto(titles = listOf("Engineer", "Call 555 010 0199")))["titles"])
+        assertInvalid("name", UserInfoUpdateDto(name = "ME@example.com"))
+        assertInvalid("linkedinUrl", UserInfoUpdateDto(linkedinUrl = "https://x.com/in/me@example.com"))
+        assertInvalid("githubUrl", UserInfoUpdateDto(githubUrl = "https://x.com/5550100199"))
+        for (p in listOf(
+            ProjectDto("a", "Mail me@example.com", null, "d"),
+            ProjectDto("me-example-5550100199", "A", null, "d"),
+            ProjectDto("a", "A", "https://x.com/?e=me@example.com", "d"),
+        )) assertInvalid("projects", UserInfoUpdateDto(projects = listOf(p)))
+    }
+
+    @Test
+    fun `leak guard on plain fields uses merged values and passes legitimate text`() {
+        val errors = ContentValidator.validate(current.copy(location = "me@example.com"), UserInfoUpdateDto(email = "me@example.com"))
+        assertTrue("location" in errors, "$errors")
+        assertValid(UserInfoUpdateDto(name = "Duke", titles = listOf("Staff Engineer"), location = "Denver, CO", projects = listOf(ProjectDto("a-b", "A B", "https://a.example/x", "d"))))
+    }
 }

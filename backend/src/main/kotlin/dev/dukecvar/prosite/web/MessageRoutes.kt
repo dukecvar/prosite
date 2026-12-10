@@ -44,6 +44,7 @@ fun Route.messageRoutes(services: Services) {
                 code(HttpStatusCode.Created) { body<StatusDto>() }
                 code(HttpStatusCode.BadRequest) { body<ErrorDto>() }
                 code(HttpStatusCode.Forbidden) { body<ErrorDto>() }
+                code(HttpStatusCode.PayloadTooLarge) { body<ErrorDto>() }
                 code(HttpStatusCode.UnprocessableEntity) { body<ValidationErrorDto>() }
                 code(HttpStatusCode.TooManyRequests) { body<ErrorDto>() }
                 code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
@@ -53,7 +54,7 @@ fun Route.messageRoutes(services: Services) {
                 call.respond(HttpStatusCode.Forbidden, ErrorDto("captcha_required", "Verification required"))
                 return@post
             }
-            val raw = call.receive<MessageInputDto>()
+            val raw = receiveLimited<MessageInputDto>() ?: return@post
             val input = MessageInputDto(raw.fromName.trim(), raw.fromEmail.trim(), raw.subject.trim(), raw.body.trim())
             val errors = validate(input)
             if (errors.isNotEmpty()) {

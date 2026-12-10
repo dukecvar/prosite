@@ -113,6 +113,7 @@ fun Route.authRoutes(services: Services) {
                 code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
             }
         }) {
+            markPrivate()
             call.respond(MeDto(loggedIn = services.viewer(call).admin, loginEnabled = config.loginEnabled))
         }
         post("/logout", {

@@ -32,6 +32,21 @@ interface MessageStore {
     fun unreadCount(): Int
 }
 
+/**
+ * Runs [block]; on failure rethrows an exception carrying only the exception type and SQLState. Driver and
+ * Exposed messages embed the SQL with its values (names, emails, message bodies) and callers log them.
+ */
+internal fun <T> sanitizeFailure(what: String, block: () -> T): T {
+    try {
+        return block()
+    } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        val state = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<java.sql.SQLException>().firstNotNullOfOrNull { it.sqlState }
+            ?.let { ", SQLState $it" } ?: ""
+        throw IllegalStateException("$what failed (${e.javaClass.simpleName}$state)")
+    }
+}
+
 class ExposedMessageStore(private val db: Database) : MessageStore {
     private fun ResultRow.toMessage() = MessageRow(
         id = this[MessagesTable.id],
@@ -44,6 +59,9 @@ class ExposedMessageStore(private val db: Database) : MessageStore {
     )
 
     override fun add(fromName: String, fromEmail: String, subject: String, body: String, now: Instant): MessageRow =
+        sanitizeFailure("Message insert") { insertMessage(fromName, fromEmail, subject, body, now) }
+
+    private fun insertMessage(fromName: String, fromEmail: String, subject: String, body: String, now: Instant): MessageRow =
         transaction(db) {
             MessagesTable.insert {
                 it[MessagesTable.fromName] = fromName

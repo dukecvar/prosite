@@ -332,6 +332,14 @@ export interface paths {
                         "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
                     };
                 };
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -474,6 +482,14 @@ export interface paths {
                     };
                 };
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                413: {
                     headers: {
                         [name: string]: unknown;
                     };

@@ -22,6 +22,8 @@ object ContentValidator {
 
     const val EMAIL_LEAK = "Contains your email address; use {{email}}"
     const val PHONE_LEAK = "Contains your phone number; use {{phone}}"
+    const val EMAIL_LEAK_PLAIN = "Contains your email address"
+    const val PHONE_LEAK_PLAIN = "Contains your phone number"
     const val NOTHING = "No fields to update."
 
     /** True for an absolute http or https URL with a host and no whitespace anywhere. */
@@ -86,23 +88,36 @@ object ContentValidator {
         val email = (u.email ?: current.email).trim().lowercase()
         val phoneDigits = digits(u.phone ?: current.phone)
         val needle = if (phoneDigits.length < MIN_PHONE_DIGITS) null else phoneDigits.takeLast(PHONE_NEEDLE_DIGITS)
-        fun leak(text: String): String? = when {
-            email.isNotEmpty() && text.lowercase().contains(email) -> EMAIL_LEAK
-            needle != null && digits(text).contains(needle) -> PHONE_LEAK
+        fun leak(text: String, plain: Boolean = false): String? = when {
+            email.isNotEmpty() && text.lowercase().contains(email) -> if (plain) EMAIL_LEAK_PLAIN else EMAIL_LEAK
+            needle != null && digits(text).contains(needle) -> if (plain) PHONE_LEAK_PLAIN else PHONE_LEAK
             else -> null
         }
-        val merged = listOf(
+        val markdownMerged = listOf(
             "bioMd" to (u.bioMd ?: current.bioMd),
             "summaryMd" to (u.summaryMd ?: current.summaryMd),
             "masterResumeMd" to (u.masterResumeMd ?: current.masterResumeMd),
             "briefResumeMd" to (u.briefResumeMd ?: current.briefResumeMd),
             "fullResumeMd" to (u.fullResumeMd ?: current.fullResumeMd),
         )
-        for ((key, value) in merged) {
+        for ((key, value) in markdownMerged) {
             if (key !in errors) leak(value)?.let { errors[key] = it }
         }
+        // Plain public text ends up in HTML, <title> and meta tags, where {{email}} cannot work.
+        val plainMerged = listOf(
+            "name" to listOf(u.name ?: current.name),
+            "titles" to (u.titles ?: current.titles),
+            "location" to listOf(u.location ?: current.location),
+            "linkedinUrl" to listOf(u.linkedinUrl ?: current.linkedinUrl),
+            "githubUrl" to listOf(u.githubUrl ?: current.githubUrl),
+        )
+        for ((key, values) in plainMerged) {
+            if (key !in errors) values.firstNotNullOfOrNull { leak(it, plain = true) }?.let { errors[key] = it }
+        }
         if ("projects" !in errors) {
-            (u.projects ?: current.projects).firstNotNullOfOrNull { leak(it.description) }?.let { errors["projects"] = it }
+            (u.projects ?: current.projects).firstNotNullOfOrNull { p ->
+                leak(p.description) ?: listOfNotNull(p.name, p.slug, p.url).firstNotNullOfOrNull { leak(it, plain = true) }
+            }?.let { errors["projects"] = it }
         }
         return errors
     }

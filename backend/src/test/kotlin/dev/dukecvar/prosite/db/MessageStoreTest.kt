@@ -86,4 +86,19 @@ class MessageStoreTest {
         assertEquals(script, store.get(a.id)?.subject)
         assertEquals(long, store.get(b.id)?.body)
     }
+
+    @Test
+    fun `sanitizeFailure keeps only type and SQLState`() {
+        val e = kotlin.test.assertFailsWith<IllegalStateException> {
+            sanitizeFailure("Message insert") {
+                throw RuntimeException(
+                    "wrapped",
+                    java.sql.SQLException("INSERT ... VALUES ('SECRET BODY')", "23505"),
+                )
+            }
+        }
+        assertTrue(!e.toString().contains("SECRET"), e.toString())
+        assertNull(e.cause)
+        assertTrue(e.message!!.contains("23505"), e.message)
+    }
 }

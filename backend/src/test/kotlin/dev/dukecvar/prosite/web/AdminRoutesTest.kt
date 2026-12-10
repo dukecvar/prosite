@@ -163,4 +163,27 @@ class AdminRoutesTest {
         assertTrue(e.cause == null)
         assertContains(e.message!!, "23505")
     }
+
+    @Test
+    fun `email or phone in any public text field is 422 and nothing is saved`() = testApplication {
+        val repo = repo()
+        val s = testServices(repo)
+        application { module(s) }
+        val email = repo.profile!!.email
+        val before = repo.profile
+        val cases = mapOf(
+            "location" to body("location" to "Mail $email"),
+            "titles" to """{"titles":["Engineer","Call +1-555-0100-9999"]}""",
+            "projects" to """{"projects":[{"slug":"a","name":"Mail $email","url":null,"description":"d"}]}""",
+            "linkedinUrl" to body("linkedinUrl" to "https://linkedin.com/in/$email"),
+        )
+        for ((key, payload) in cases) {
+            val r = client.save(s, payload)
+            assertEquals(HttpStatusCode.UnprocessableEntity, r.status, key)
+            assertTrue(key in Json.parseToJsonElement(r.bodyAsText()).jsonObject["fields"]!!.jsonObject, key)
+        }
+        assertEquals(before, repo.profile)
+        assertEquals(0, repo.applied)
+        assertEquals(HttpStatusCode.OK, client.save(s, body("location" to "Denver")).status)
+    }
 }

@@ -113,4 +113,16 @@ class CaptchaRoutesTest {
         assertTrue(r.bodyAsText().contains("captcha_failed"))
         assertNull(r.captchaCookie())
     }
+
+    @Test
+    fun `oversized verify body is 413 and never reaches turnstile`() = testApplication {
+        val t = FakeTurnstile()
+        val s = testServices(turnstile = t)
+        application { module(s) }
+        val r = client.verify(s, """{"token":"${"x".repeat(20_000)}"}""")
+        assertEquals(HttpStatusCode.PayloadTooLarge, r.status)
+        assertNull(r.captchaCookie())
+        assertNull(t.lastToken)
+        assertEquals(HttpStatusCode.OK, client.verify(s, """{"token":"x"}""").status)
+    }
 }

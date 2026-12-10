@@ -18,7 +18,7 @@ data class HealthDto(val status: String)
 
 private val notFound = ErrorDto("not_found", "Not found")
 
-private fun RoutingContext.markPrivate() {
+internal fun RoutingContext.markPrivate() {
     call.response.header(HttpHeaders.CacheControl, "private, no-store")
     call.response.header(HttpHeaders.Vary, "Cookie")
 }

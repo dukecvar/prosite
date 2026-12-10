@@ -3,7 +3,6 @@ package dev.dukecvar.prosite.web
 import dev.dukecvar.prosite.Services
 import io.github.smiley4.ktoropenapi.post
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.route
@@ -22,6 +21,7 @@ fun Route.captchaRoutes(services: Services) {
                 code(HttpStatusCode.BadRequest) { body<ErrorDto>() }
                 code(HttpStatusCode.Forbidden) { body<ErrorDto>() }
                 code(HttpStatusCode.NotFound) { body<ErrorDto>() }
+                code(HttpStatusCode.PayloadTooLarge) { body<ErrorDto>() }
                 code(HttpStatusCode.UnprocessableEntity) { body<ValidationErrorDto>() }
                 code(HttpStatusCode.InternalServerError) { body<ErrorDto>() }
             }
@@ -31,7 +31,7 @@ fun Route.captchaRoutes(services: Services) {
                 call.respond(HttpStatusCode.NotFound, ErrorDto("captcha_disabled", "Captcha is not enabled"))
                 return@post
             }
-            val dto = call.receive<CaptchaVerifyDto>()
+            val dto = receiveLimited<CaptchaVerifyDto>() ?: return@post
             if (dto.token.isBlank()) {
                 call.respond(
                     HttpStatusCode.UnprocessableEntity,

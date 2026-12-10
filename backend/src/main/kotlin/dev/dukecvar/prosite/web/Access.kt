@@ -30,6 +30,7 @@ fun Services.viewer(call: ApplicationCall): Viewer {
 }
 
 suspend fun RoutingContext.requireAdmin(services: Services): Boolean {
+    markPrivate()
     if (services.viewer(call).admin) return true
     call.respond(HttpStatusCode.Unauthorized, ErrorDto("unauthorized", "Login required"))
     return false

@@ -849,6 +849,16 @@
                         },
                         "headers": {}
                     },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
                     "422": {
                         "content": {
                             "application/json": {
@@ -978,6 +988,16 @@
                         "headers": {}
                     },
                     "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "413": {
                         "content": {
                             "application/json": {
                                 "schema": {

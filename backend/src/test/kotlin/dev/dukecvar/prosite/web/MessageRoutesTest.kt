@@ -264,4 +264,38 @@ class MessageRoutesTest {
         assertEquals(HttpStatusCode.Forbidden, client.delete("/api/messages/1") { withCookies(admin) }.status)
         assertEquals(0, s.messages.list().size)
     }
+
+    @Test
+    fun `admin reads are private no-store including the 401`() = testApplication {
+        val s = testServices()
+        app(s)
+        val token = s.newAdminToken()
+        for (cookies in listOf(emptyArray(), arrayOf(SESSION_COOKIE to token))) {
+            for (path in listOf("/api/messages", "/api/messages/1", "/api/messages/abc")) {
+                val r = client.get(path) { withCookies(*cookies) }
+                assertEquals("private, no-store", r.headers[HttpHeaders.CacheControl], path)
+                assertEquals("Cookie", r.headers[HttpHeaders.Vary], path)
+            }
+        }
+    }
+
+    @Test
+    fun `oversized message bodies are 413 and nothing is stored`() = testApplication {
+        val s = testServices()
+        app(s)
+        val big = client.send(s, json(body = "x".repeat(20_000)))
+        assertEquals(HttpStatusCode.PayloadTooLarge, big.status)
+        assertTrue(big.bodyAsText().contains("payload_too_large"))
+        val chunked = client.post("/api/messages") {
+            sameOrigin(s.config)
+            withCookies(CAPTCHA_COOKIE to s.newCaptchaCookie())
+            header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            setBody(object : io.ktor.http.content.OutgoingContent.ReadChannelContent() {
+                override fun readFrom() = io.ktor.utils.io.ByteReadChannel(json(body = "x".repeat(20_000)).toByteArray())
+            })
+        }
+        assertEquals(HttpStatusCode.PayloadTooLarge, chunked.status)
+        assertEquals(0, s.messages.list().size)
+        assertEquals(HttpStatusCode.Created, client.send(s, json()).status)
+    }
 }

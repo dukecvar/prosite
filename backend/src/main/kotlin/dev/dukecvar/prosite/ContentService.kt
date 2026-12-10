@@ -41,10 +41,16 @@ class ContentService(private val repo: ContentRepository) {
     private var profileCache: RawProfile? = null
     private val resumeCache = ConcurrentHashMap<ResumeType, ResumeRow>()
 
+    /** Bumped by [invalidate]; a loader stores its rows only if no invalidation happened since it started. */
+    private val generation = java.util.concurrent.atomic.AtomicLong()
+
     fun userInfo(revealContact: Boolean = false): UserInfoDto? {
         val raw = profileCache ?: run {
+            val gen = generation.get()
             val p = repo.profile() ?: return null
-            RawProfile(p, repo.projects()).also { profileCache = it }
+            RawProfile(p, repo.projects()).also { loaded ->
+                synchronized(this) { if (generation.get() == gen) profileCache = loaded }
+            }
         }
         val p = raw.profile
         val email = if (revealContact) p.email else null
@@ -63,8 +69,9 @@ class ContentService(private val repo: ContentRepository) {
 
     fun resume(type: ResumeType, revealContact: Boolean = false): ResumeDto? {
         val r = resumeCache[type] ?: run {
+            val gen = generation.get()
             val row = repo.currentResume(type) ?: return null
-            resumeCache[type] = row
+            synchronized(this) { if (generation.get() == gen) resumeCache[type] = row }
             row
         }
         // Contact values live only in the profile row; fetched uncached-safe from the raw cache.
@@ -135,8 +142,11 @@ class ContentService(private val repo: ContentRepository) {
     }
 
     fun invalidate() {
-        profileCache = null
-        resumeCache.clear()
+        synchronized(this) {
+            generation.incrementAndGet()
+            profileCache = null
+            resumeCache.clear()
+        }
     }
 }
 

@@ -204,4 +204,13 @@ class AuthRoutesTest {
         val r = client.post("/api/auth/logout") { sameOrigin(s.config) }
         assertEquals(HttpStatusCode.OK, r.status)
     }
+
+    @Test
+    fun `me is private no-store`() = testApplication {
+        val s = testServices()
+        application { module(s) }
+        val r = client.get("/api/auth/me")
+        assertEquals("private, no-store", r.headers[HttpHeaders.CacheControl])
+        assertEquals("Cookie", r.headers[HttpHeaders.Vary])
+    }
 }
