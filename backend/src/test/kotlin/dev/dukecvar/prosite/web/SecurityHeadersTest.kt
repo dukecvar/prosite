@@ -14,7 +14,9 @@ import kotlin.test.assertEquals
 class SecurityHeadersTest {
     private fun assertHeaders(r: HttpResponse) {
         assertEquals(
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+            "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; " +
+                "connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data:; " +
+                "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
             r.headers["Content-Security-Policy"],
         )
         assertEquals("max-age=31536000; includeSubDomains", r.headers["Strict-Transport-Security"])

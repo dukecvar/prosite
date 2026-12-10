@@ -218,6 +218,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/captcha/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verifies a Turnstile token and, on success, sets the captcha_pass cookie */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.CaptchaVerifyDto"];
+                };
+            };
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ValidationErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -457,6 +536,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CaptchaVerifyDto */
+        "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
+            /** String */
+            token: string;
+        };
         /** ErrorDto */
         "dev.dukecvar.prosite.web.ErrorDto": {
             /** String */
@@ -524,6 +608,17 @@ export interface components {
             summaryMd: string;
             /** ArrayList<String> */
             titles: string[];
+        };
+        /** ValidationErrorDto */
+        "dev.dukecvar.prosite.web.ValidationErrorDto": {
+            /** String */
+            error: string;
+            /** LinkedHashMap<String,String> */
+            fields: {
+                [key: string]: string;
+            };
+            /** String */
+            message: string;
         };
     };
     responses: never;

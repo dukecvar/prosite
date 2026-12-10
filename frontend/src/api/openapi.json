@@ -2,6 +2,19 @@
     "components": {
         "examples": {},
         "schemas": {
+            "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
+                "properties": {
+                    "token": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "token"
+                ],
+                "title": "CaptchaVerifyDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.ErrorDto": {
                 "properties": {
                     "error": {
@@ -188,6 +201,33 @@
                 ],
                 "title": "UserInfoDto",
                 "type": "object"
+            },
+            "dev.dukecvar.prosite.web.ValidationErrorDto": {
+                "properties": {
+                    "error": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fields": {
+                        "additionalProperties": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "LinkedHashMap<String,String>",
+                        "type": "object"
+                    },
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "error",
+                    "fields",
+                    "message"
+                ],
+                "title": "ValidationErrorDto",
+                "type": "object"
             }
         }
     },
@@ -358,6 +398,86 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MeDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/captcha/verify": {
+            "post": {
+                "deprecated": false,
+                "description": "Verifies a Turnstile token and, on success, sets the captcha_pass cookie",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.CaptchaVerifyDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ValidationErrorDto"
                                 }
                             }
                         },

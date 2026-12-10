@@ -33,3 +33,6 @@ data class MeDto(val loggedIn: Boolean, val loginEnabled: Boolean)
 
 @Serializable
 data class ValidationErrorDto(val error: String, val message: String, val fields: Map<String, String>)
+
+@Serializable
+data class CaptchaVerifyDto(val token: String)

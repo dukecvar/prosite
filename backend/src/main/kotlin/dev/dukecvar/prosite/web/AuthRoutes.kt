@@ -22,7 +22,7 @@ private const val SESSION_MAX_AGE = 7 * 24 * 60 * 60
 
 private val lax = mapOf("SameSite" to "Lax")
 
-private fun cookie(name: String, value: String, path: String, maxAge: Int, secure: Boolean) = Cookie(
+internal fun cookie(name: String, value: String, path: String, maxAge: Int, secure: Boolean) = Cookie(
     name = name,
     value = value,
     maxAge = maxAge,
