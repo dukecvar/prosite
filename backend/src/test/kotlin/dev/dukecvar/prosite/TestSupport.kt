@@ -29,6 +29,10 @@ class FakeSessionStore : SessionStore {
 
     private val sessions = HashMap<String, Entry>()
 
+    /** Stored row keys (hashes), for asserting the raw token is never stored. */
+    @Synchronized
+    fun storedKeys(): Set<String> = sessions.keys.toSet()
+
     @Synchronized
     override fun create(now: Instant): String {
         val token = randomToken()

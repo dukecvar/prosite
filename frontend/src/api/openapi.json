@@ -51,6 +51,24 @@
                 "title": "LinkDto",
                 "type": "object"
             },
+            "dev.dukecvar.prosite.web.MeDto": {
+                "properties": {
+                    "loggedIn": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    },
+                    "loginEnabled": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "loggedIn",
+                    "loginEnabled"
+                ],
+                "title": "MeDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.ProjectDto": {
                 "properties": {
                     "description": {
@@ -103,6 +121,19 @@
                     "updatedAt"
                 ],
                 "title": "ResumeDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.StatusDto": {
+                "properties": {
+                    "status": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "StatusDto",
                 "type": "object"
             },
             "dev.dukecvar.prosite.web.UserInfoDto": {
@@ -169,6 +200,183 @@
     },
     "openapi": "3.1.0",
     "paths": {
+        "/api/auth/github/callback": {
+            "get": {
+                "deprecated": false,
+                "description": "GitHub OAuth callback: verifies state, exchanges the code and starts an admin session",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "description": "Authorization code from GitHub",
+                        "explode": false,
+                        "in": "query",
+                        "name": "code",
+                        "required": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "deprecated": false,
+                        "description": "State echoed back by GitHub",
+                        "explode": false,
+                        "in": "query",
+                        "name": "state",
+                        "required": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Logged in; redirect to /",
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "description": "HTML page: this GitHub account is not authorized",
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/github/start": {
+            "get": {
+                "deprecated": false,
+                "description": "Starts the GitHub login: sets a short-lived state cookie and redirects to GitHub",
+                "parameters": [],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to GitHub's authorize URL",
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "deprecated": false,
+                "description": "Ends the admin session (idempotent)",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "deprecated": false,
+                "description": "Whether the caller is the logged-in admin, and whether login is enabled at all",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MeDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
         "/api/health": {
             "get": {
                 "deprecated": false,
