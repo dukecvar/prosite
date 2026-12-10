@@ -24,3 +24,12 @@ data class ResumeDto(val type: String, val contentMd: String, val updatedAt: Str
 
 @Serializable
 data class ErrorDto(val error: String, val message: String)
+
+@Serializable
+data class StatusDto(val status: String)
+
+@Serializable
+data class MeDto(val loggedIn: Boolean, val loginEnabled: Boolean)
+
+@Serializable
+data class ValidationErrorDto(val error: String, val message: String, val fields: Map<String, String>)

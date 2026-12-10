@@ -1,9 +1,8 @@
 package dev.dukecvar.prosite.web
 
 import ch.qos.logback.classic.Level
-import dev.dukecvar.prosite.AppConfig
-import dev.dukecvar.prosite.ContentService
-import dev.dukecvar.prosite.Services
+import dev.dukecvar.prosite.testConfig
+import dev.dukecvar.prosite.testServices
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
@@ -19,8 +18,8 @@ class IndexFallbackTest {
         val logs = captureAppLogs()
         val empty = Files.createTempDirectory("noindex")
         testApplication {
-            val cfg = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused", "STATIC_DIR" to empty.toString()))
-            application { module(Services(ContentService(FakeRepo()), cfg)) }
+            val cfg = testConfig(mapOf("STATIC_DIR" to empty.toString()))
+            application { module(testServices(config = cfg)) }
             val r = client.get("/about")
             assertEquals(HttpStatusCode.OK, r.status)
             assertContains(r.bodyAsText(), "<div id=\"root\">")

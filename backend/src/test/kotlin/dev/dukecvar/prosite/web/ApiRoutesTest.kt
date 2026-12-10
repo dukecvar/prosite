@@ -1,8 +1,6 @@
 package dev.dukecvar.prosite.web
 
-import dev.dukecvar.prosite.AppConfig
-import dev.dukecvar.prosite.ContentService
-import dev.dukecvar.prosite.Services
+import dev.dukecvar.prosite.testServices
 import dev.dukecvar.prosite.db.ContentRepository
 import dev.dukecvar.prosite.db.ProfileRow
 import dev.dukecvar.prosite.db.ProjectRow
@@ -51,9 +49,6 @@ class FakeRepo(
     )
     override fun currentResume(type: ResumeType): ResumeRow? = resumes[type]
 }
-
-fun testServices(repo: ContentRepository = FakeRepo()): Services =
-    Services(ContentService(repo), AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused")))
 
 private fun ApplicationTestBuilder.setup(repo: FakeRepo) {
     application { module(testServices(repo)) }
