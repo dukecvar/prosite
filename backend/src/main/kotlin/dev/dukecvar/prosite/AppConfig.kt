@@ -20,6 +20,29 @@ data class AppConfig(
     val githubApiBase: String = "https://api.github.com",
     val turnstileVerifyUrl: String = "https://challenges.cloudflare.com/turnstile/v0/siteverify",
 ) {
+    /** Redacts secrets so that logging the config never leaks them. */
+    override fun toString(): String {
+        fun secret(value: Any?): String = if (value == null) "null" else "***"
+        return "AppConfig(" + listOf(
+            "port=$port",
+            "dbUrl=$dbUrl",
+            "dbUser=$dbUser",
+            "dbPassword=${secret(dbPassword)}",
+            "staticDir=$staticDir",
+            "siteUrl=$siteUrl",
+            "adminGithubId=$adminGithubId",
+            "githubClientId=$githubClientId",
+            "githubClientSecret=${secret(githubClientSecret)}",
+            "turnstileSiteKey=$turnstileSiteKey",
+            "turnstileSecretKey=${secret(turnstileSecretKey)}",
+            "cookieSecret=${secret(cookieSecret)}",
+            "clientIpHeader=$clientIpHeader",
+            "githubWebBase=$githubWebBase",
+            "githubApiBase=$githubApiBase",
+            "turnstileVerifyUrl=$turnstileVerifyUrl",
+        ).joinToString(", ") + ")"
+    }
+
     /** scheme://host[:port] of [siteUrl], without path or trailing slash. */
     val siteOrigin: String
         get() {

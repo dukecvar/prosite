@@ -2,6 +2,7 @@ package dev.dukecvar.prosite
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -94,5 +95,28 @@ class AppConfigTest {
         val b = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "SITE_URL" to "http://localhost:8080/x"))
         assertEquals("http://localhost:8080", b.siteOrigin)
         assertEquals(false, b.secureCookies)
+    }
+
+    @Test
+    fun `toString never reveals secret values`() {
+        val c = AppConfig.fromEnv(mapOf(
+            "DB_URL" to "jdbc:x",
+            "DB_PASSWORD" to "dbpw-SECRET-7731",
+            "GITHUB_CLIENT_SECRET" to "ghsec-SECRET-7732",
+            "TURNSTILE_SECRET_KEY" to "tssec-SECRET-7733",
+            "COOKIE_SECRET" to "cookie-SECRET-7734-" + "x".repeat(20),
+        ))
+        val text = c.toString()
+        for (secret in listOf("dbpw-SECRET-7731", "ghsec-SECRET-7732", "tssec-SECRET-7733", "cookie-SECRET-7734")) {
+            assertFalse(secret in text, "toString leaked a secret: $text")
+        }
+        assertTrue("jdbc:x" in text, text)
+    }
+
+    @Test
+    fun `toString shows null for unset secrets`() {
+        val text = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "DB_PASSWORD" to "")).toString()
+        assertTrue("githubClientSecret=null" in text, text)
+        assertTrue("cookieSecret=null" in text, text)
     }
 }
