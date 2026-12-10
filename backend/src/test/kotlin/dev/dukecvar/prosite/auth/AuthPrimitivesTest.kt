@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -41,6 +42,7 @@ class AuthPrimitivesTest {
         val v = pass.issue(now)
         assertTrue(pass.isValid(v, now))
         assertTrue(pass.isValid(v, now.plus(Duration.ofHours(23).plusMinutes(59))))
+        assertTrue(pass.isValid(v, now.plus(Duration.ofHours(24)).minusSeconds(1)))
         assertFalse(pass.isValid(v, now.plus(Duration.ofHours(24))))
     }
 
@@ -49,7 +51,7 @@ class AuthPrimitivesTest {
         val pass = CaptchaPass("secret".toByteArray())
         val v = pass.issue(now)
         val (exp, sig) = v.split(".")
-        val flipped = sig.take(sig.length - 1) + (if (sig.last() == 'A') 'B' else 'A')
+        val flipped = (if (sig.first() == 'A') 'B' else 'A') + sig.drop(1)
         assertFalse(pass.isValid("$exp.$flipped", now))
         assertFalse(pass.isValid("${exp.toLong() + 1000}.$sig", now))
         assertFalse(pass.isValid(CaptchaPass("other".toByteArray()).issue(now), now))
@@ -70,5 +72,35 @@ class AuthPrimitivesTest {
         assertFalse(rl.tryAcquire("a", now))
         assertTrue(rl.tryAcquire("b", now))
         assertTrue(rl.tryAcquire("a", now.plus(Duration.ofHours(1)).plusSeconds(1)))
+    }
+
+    private fun hmac(secret: String, payload: String): String {
+        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+        mac.init(javax.crypto.spec.SecretKeySpec(secret.toByteArray(), "HmacSHA256"))
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(payload.toByteArray()))
+    }
+
+    @Test
+    fun `captcha pass rejects non canonical expiry even with valid mac`() {
+        val pass = CaptchaPass("secret".toByteArray())
+        val exp = now.plusSeconds(3600).epochSecond
+        assertTrue(pass.isValid("$exp.${hmac("secret", "$exp")}", now))
+        for (e in listOf("+$exp", "0$exp")) {
+            assertFalse(pass.isValid("$e.${hmac("secret", e)}", now))
+        }
+    }
+
+    @Test
+    fun `captcha pass requires non-empty secret`() {
+        assertFailsWith<IllegalArgumentException> { CaptchaPass(ByteArray(0)) }
+    }
+
+    @Test
+    fun `rate limiter evicts stale keys`() {
+        val rl = RateLimiter(5, Duration.ofHours(1))
+        rl.tryAcquire("old", now)
+        assertEquals(1, rl.trackedKeys)
+        rl.tryAcquire("new", now.plus(Duration.ofHours(2)))
+        assertEquals(1, rl.trackedKeys)
     }
 }

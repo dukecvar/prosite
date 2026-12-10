@@ -8,6 +8,10 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 class CaptchaPass(private val secret: ByteArray) {
+    init {
+        require(secret.isNotEmpty()) { "secret must not be empty" }
+    }
+
     private fun sign(payload: String): ByteArray {
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(secret, "HmacSHA256"))
@@ -25,6 +29,7 @@ class CaptchaPass(private val secret: ByteArray) {
             val dot = value.indexOf('.')
             if (dot <= 0 || dot == value.length - 1) return false
             val exp = value.substring(0, dot)
+            if (!EXP_FORMAT.matches(exp)) return false
             val given = Base64.getUrlDecoder().decode(value.substring(dot + 1))
             val expected = sign(exp)
             val sigOk = MessageDigest.isEqual(expected, given)
@@ -36,6 +41,8 @@ class CaptchaPass(private val secret: ByteArray) {
     }
 
     companion object {
+        // canonical decimal: no sign, no leading zeros, at most 12 digits
+        private val EXP_FORMAT = Regex("0|[1-9][0-9]{0,11}")
         val LIFETIME: Duration = Duration.ofHours(24)
     }
 }
