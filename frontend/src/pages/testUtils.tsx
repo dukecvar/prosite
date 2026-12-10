@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import type { UserInfo } from '../api/client'
+import { SessionContext, type Session } from '../session/SessionContext'
 
 export const info: UserInfo = {
   name: 'Duke Cvar',
@@ -18,15 +19,25 @@ export const info: UserInfo = {
   ],
 }
 
+export const loggedOutSession: Session = {
+  me: { loggedIn: false, loginEnabled: true },
+  unread: 0,
+  refreshInfo: async () => {},
+  refreshMe: async () => {},
+  refreshUnread: async () => {},
+}
+
 /** Renders a page as a child of a route that supplies userinfo via outlet context. */
-export function renderPage(element: React.ReactElement, path: string, routePath = path) {
+export function renderPage(element: React.ReactElement, path: string, routePath = path, session: Session = loggedOutSession, userInfo: UserInfo = info) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route element={<Outlet context={info} />}>
-          <Route path={routePath} element={element} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <SessionContext.Provider value={session}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route element={<Outlet context={userInfo} />}>
+            <Route path={routePath} element={element} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </SessionContext.Provider>,
   )
 }

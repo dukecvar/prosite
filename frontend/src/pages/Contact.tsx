@@ -14,10 +14,12 @@ export default function Contact() {
           </li>
         ))}
         <li>
-          Email: <span className="muted">Verify to view</span>
+          Email:{' '}
+          {info.contact ? <a href={`mailto:${info.contact.email}`}>{info.contact.email}</a> : <span className="muted">Verify to view</span>}
         </li>
         <li>
-          Phone: <span className="muted">Verify to view</span>
+          Phone:{' '}
+          {info.contact ? <a href={`tel:${info.contact.phone}`}>{info.contact.phone}</a> : <span className="muted">Verify to view</span>}
         </li>
       </ul>
     </main>

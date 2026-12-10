@@ -4,6 +4,366 @@
  */
 
 export interface paths {
+    "/api/admin/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admin: all editable content with unfilled placeholders and the real email and phone */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.AdminContentDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/github/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GitHub OAuth callback: verifies state, exchanges the code and starts an admin session */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Authorization code from GitHub */
+                    code?: string;
+                    /** @description State echoed back by GitHub */
+                    state?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Logged in; redirect to / */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                /** @description HTML page: this GitHub account is not authorized */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/github/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Starts the GitHub login: sets a short-lived state cookie and redirects to GitHub */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect to GitHub's authorize URL */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ends the admin session (idempotent) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Whether the caller is the logged-in admin, and whether login is enabled at all */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.MeDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/captcha/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verifies a Turnstile token and, on success, sets the captcha_pass cookie */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.CaptchaVerifyDto"];
+                };
+            };
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ValidationErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -47,6 +407,305 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admin: all messages, newest first, with the unread count */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.MessagesDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** @description Sends a message to the site owner. Verified viewers only; rate limited per client IP */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.MessageInputDto"];
+                };
+            };
+            responses: {
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ValidationErrorDto"];
+                    };
+                };
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admin: one message */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.MessageDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** @description Admin: marks a message read or unread */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.MessageReadDto"];
+                };
+            };
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.MessageDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        /** @description Admin: deletes a message */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/resumes/current/brief": {
         parameters: {
             query?: never;
@@ -71,13 +730,6 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["dev.dukecvar.prosite.web.ResumeDto"];
                     };
-                };
-                /** @description ETag matched If-None-Match */
-                304: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
                 };
                 404: {
                     headers: {
@@ -129,13 +781,6 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["dev.dukecvar.prosite.web.ResumeDto"];
                     };
-                };
-                /** @description ETag matched If-None-Match */
-                304: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
                 };
                 404: {
                     headers: {
@@ -207,7 +852,70 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** @description Admin: partial content update. Absent fields are unchanged; projects replaces the whole list; each changed resume becomes the new current version */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.UserInfoUpdateDto"];
+                };
+            };
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ValidationErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -243,6 +951,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminContentDto */
+        "dev.dukecvar.prosite.web.AdminContentDto": {
+            /** String */
+            bioMd: string;
+            /** String */
+            briefResumeMd: string;
+            /** String */
+            email: string;
+            /** String */
+            fullResumeMd: string;
+            /** String */
+            githubUrl: string;
+            /** String */
+            linkedinUrl: string;
+            /** String */
+            location: string;
+            /** String */
+            masterResumeMd: string;
+            /** String */
+            name: string;
+            /** String */
+            phone: string;
+            /** ArrayList<ProjectDto> */
+            projects: components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
+            /** String */
+            summaryMd: string;
+            /** ArrayList<String> */
+            titles: string[];
+        };
+        /** CaptchaVerifyDto */
+        "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
+            /** String */
+            token: string;
+        };
+        /** ContactDto */
+        "dev.dukecvar.prosite.web.ContactDto": {
+            /** String */
+            email: string;
+            /** String */
+            phone: string;
+        };
         /** ErrorDto */
         "dev.dukecvar.prosite.web.ErrorDto": {
             /** String */
@@ -261,6 +1010,59 @@ export interface components {
             label: string;
             /** String */
             url: string;
+        };
+        /** MeDto */
+        "dev.dukecvar.prosite.web.MeDto": {
+            /** Boolean */
+            loggedIn: boolean;
+            /** Boolean */
+            loginEnabled: boolean;
+        };
+        /** MessageDto */
+        "dev.dukecvar.prosite.web.MessageDto": {
+            /** String */
+            body: string;
+            /** String */
+            createdAt: string;
+            /** String */
+            fromEmail: string;
+            /** String */
+            fromName: string;
+            /**
+             * Int
+             * Format: int32
+             */
+            id: number;
+            /** Boolean */
+            read: boolean;
+            /** String */
+            subject: string;
+        };
+        /** MessageInputDto */
+        "dev.dukecvar.prosite.web.MessageInputDto": {
+            /** String */
+            body: string;
+            /** String */
+            fromEmail: string;
+            /** String */
+            fromName: string;
+            /** String */
+            subject: string;
+        };
+        /** MessageReadDto */
+        "dev.dukecvar.prosite.web.MessageReadDto": {
+            /** Boolean */
+            read: boolean;
+        };
+        /** MessagesDto */
+        "dev.dukecvar.prosite.web.MessagesDto": {
+            /** ArrayList<MessageDto> */
+            messages: components["schemas"]["dev.dukecvar.prosite.web.MessageDto"][];
+            /**
+             * Int
+             * Format: int32
+             */
+            unread: number;
         };
         /** ProjectDto */
         "dev.dukecvar.prosite.web.ProjectDto": {
@@ -282,10 +1084,18 @@ export interface components {
             /** String */
             updatedAt: string;
         };
+        /** StatusDto */
+        "dev.dukecvar.prosite.web.StatusDto": {
+            /** String */
+            status: string;
+        };
         /** UserInfoDto */
         "dev.dukecvar.prosite.web.UserInfoDto": {
             /** String */
             bioMd: string;
+            /** String */
+            captchaSiteKey?: null | string;
+            contact?: null | components["schemas"]["dev.dukecvar.prosite.web.ContactDto"];
             /** ArrayList<LinkDto> */
             links: components["schemas"]["dev.dukecvar.prosite.web.LinkDto"][];
             /** String */
@@ -298,6 +1108,46 @@ export interface components {
             summaryMd: string;
             /** ArrayList<String> */
             titles: string[];
+        };
+        /** UserInfoUpdateDto */
+        "dev.dukecvar.prosite.web.UserInfoUpdateDto": {
+            /** String */
+            bioMd?: null | string;
+            /** String */
+            briefResumeMd?: null | string;
+            /** String */
+            email?: null | string;
+            /** String */
+            fullResumeMd?: null | string;
+            /** String */
+            githubUrl?: null | string;
+            /** String */
+            linkedinUrl?: null | string;
+            /** String */
+            location?: null | string;
+            /** String */
+            masterResumeMd?: null | string;
+            /** String */
+            name?: null | string;
+            /** String */
+            phone?: null | string;
+            /** ArrayList<ProjectDto> */
+            projects?: null | components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
+            /** String */
+            summaryMd?: null | string;
+            /** ArrayList<String> */
+            titles?: null | string[];
+        };
+        /** ValidationErrorDto */
+        "dev.dukecvar.prosite.web.ValidationErrorDto": {
+            /** String */
+            error: string;
+            /** LinkedHashMap<String,String> */
+            fields: {
+                [key: string]: string;
+            };
+            /** String */
+            message: string;
         };
     };
     responses: never;

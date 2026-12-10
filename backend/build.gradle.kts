@@ -24,6 +24,8 @@ dependencies {
     implementation("io.github.smiley4:schema-kenerator-swagger:2.7.2")
     implementation("io.github.smiley4:schema-kenerator-serialization:2.7.2")
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
+    implementation("io.ktor:ktor-client-core:$ktorVersion")
+    implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("org.jetbrains.exposed:exposed-core:1.6.1")
     implementation("org.jetbrains.exposed:exposed-jdbc:1.6.1")
     implementation("org.jetbrains.exposed:exposed-java-time:1.6.1")
@@ -35,6 +37,7 @@ dependencies {
     implementation("ch.qos.logback:logback-classic:1.6.8")
 
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
+    testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
     testImplementation(kotlin("test"))
     testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
 }
