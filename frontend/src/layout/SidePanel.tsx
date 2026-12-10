@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import Captcha from '../components/Captcha'
 import { logout, type UserInfo } from '../api/client'
 import { useSession } from '../session/SessionContext'
 import { useTheme } from '../theme/ThemeProvider'
@@ -43,7 +44,9 @@ export default function SidePanel({ info, open }: { info: UserInfo; open: boolea
       </div>
       <NavMenu items={buildNavItems(info, { loggedIn: me.loggedIn, loginEnabled: me.loginEnabled, unread, onLogout: () => void onLogout() })} />
       <div className="panel-foot">
-        <div data-testid="captcha-slot" className="captcha-slot" />
+        <div data-testid="captcha-slot" className="captcha-slot">
+          <Captcha siteKey={info.captchaSiteKey ?? null} verified={info.contact != null} onVerified={() => void refreshInfo()} />
+        </div>
         <button type="button" className="theme-toggle" onClick={toggle}>
           Switch to {theme === 'dark' ? 'light' : 'dark'} theme
         </button>

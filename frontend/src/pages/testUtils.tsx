@@ -28,12 +28,12 @@ export const loggedOutSession: Session = {
 }
 
 /** Renders a page as a child of a route that supplies userinfo via outlet context. */
-export function renderPage(element: React.ReactElement, path: string, routePath = path, session: Session = loggedOutSession) {
+export function renderPage(element: React.ReactElement, path: string, routePath = path, session: Session = loggedOutSession, userInfo: UserInfo = info) {
   return render(
     <SessionContext.Provider value={session}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route element={<Outlet context={info} />}>
+          <Route element={<Outlet context={userInfo} />}>
             <Route path={routePath} element={element} />
           </Route>
         </Routes>
