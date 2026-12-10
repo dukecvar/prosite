@@ -26,12 +26,25 @@ function loadTurnstile(): Promise<TurnstileApi> {
     document.head.appendChild(script)
   }
   const el = script
+  if (el.dataset.settled === 'loaded') return Promise.reject(new Error('turnstile missing'))
   return new Promise((resolve, reject) => {
-    el.addEventListener('load', () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile missing'))))
-    el.addEventListener('error', () => {
-      el.remove() // allow a later retry to add a fresh element
-      reject(new Error('turnstile script failed to load'))
-    })
+    el.addEventListener(
+      'load',
+      () => {
+        el.dataset.settled = 'loaded'
+        if (window.turnstile) resolve(window.turnstile)
+        else reject(new Error('turnstile missing'))
+      },
+      { once: true },
+    )
+    el.addEventListener(
+      'error',
+      () => {
+        el.remove() // allow a later mount to add a fresh element
+        reject(new Error('turnstile script failed to load'))
+      },
+      { once: true },
+    )
   })
 }
 
@@ -46,6 +59,7 @@ export default function Captcha({ siteKey, verified, onVerified }: { siteKey: st
 
   useEffect(() => {
     if (verified || !siteKey) return
+    setError(null)
     let cancelled = false
     let widgetId: string | null = null
     let api: TurnstileApi | null = null
@@ -56,6 +70,8 @@ export default function Captcha({ siteKey, verified, onVerified }: { siteKey: st
         widgetId = t.render(container.current, {
           sitekey: siteKey,
           callback: (token) => {
+            if (cancelled) return
+            setError(null)
             verifyCaptcha(token).then(
               () => {
                 if (!cancelled) onVerifiedRef.current()
