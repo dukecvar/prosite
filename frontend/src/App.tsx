@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Shell from './layout/Shell'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import MessageMe from './pages/MessageMe'
 import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="projects" element={<Projects />} />
         <Route path="projects/:slug" element={<ProjectDetail />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="contact/message" element={<MessageMe />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
