@@ -9,11 +9,15 @@ import dev.dukecvar.prosite.newCaptchaCookie
 import dev.dukecvar.prosite.sameOrigin
 import dev.dukecvar.prosite.withCookies
 import io.ktor.client.request.get
+import io.ktor.client.request.head
 import io.ktor.client.request.header
+import io.ktor.client.request.options
+import io.ktor.client.request.request
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.request.receive
@@ -167,14 +171,74 @@ class AccessTest {
     }
 
     @Test
-    fun `origin guard ignores GET and non-api paths`() = testApplication {
+    fun `origin guard does not block GET HEAD or OPTIONS`() = testApplication {
         setup(testServices())
         assertNotEquals(HttpStatusCode.Forbidden, client.get("/api/anything").status)
+        assertNotEquals(HttpStatusCode.Forbidden, client.head("/api/anything").status)
+        assertNotEquals(HttpStatusCode.Forbidden, client.options("/api/anything").status)
+    }
+
+    @Test
+    fun `origin guard covers every write method`() = testApplication {
+        val s = testServices()
+        setup(s)
+        for (m in listOf(HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete)) {
+            assertEquals(HttpStatusCode.Forbidden, client.request("/api/x") { method = m }.status, "$m")
+            assertEquals(
+                HttpStatusCode.NotFound,
+                client.request("/api/x") { method = m; sameOrigin(s.config) }.status,
+                "$m same origin",
+            )
+        }
+    }
+
+    @Test
+    fun `origin must match exactly`() = testApplication {
+        setup(testServices())
+        for (origin in listOf("null", "https://dukecvar.dev/", "https://DUKECVAR.DEV", "https://dukecvar.dev:443", "")) {
+            val r = client.post("/api/anything") { header("Origin", origin) }
+            assertEquals(HttpStatusCode.Forbidden, r.status, "origin '$origin'")
+        }
+    }
+
+    @Test
+    fun `path variants cannot bypass the guard`() = testApplication {
+        setup(testServices())
+        val paths = listOf("/%61pi/anything", "/ap%69/anything", "http://localhost//api/anything", "/./api/anything", "/api/../api/anything")
+        for (path in paths) {
+            val none = client.post(path)
+            assertEquals(HttpStatusCode.Forbidden, none.status, "no origin $path")
+            assertTrue(none.bodyAsText().contains("\"error\":\"forbidden\""), path)
+            val foreign = client.post(path) { header("Origin", "https://evil.example") }
+            assertEquals(HttpStatusCode.Forbidden, foreign.status, "foreign origin $path")
+        }
+    }
+
+    @Test
+    fun `guard applies to all paths consistently`() = testApplication {
+        val s = testServices()
+        setup(s)
+        // Every state-changing request needs the site origin, whatever the path (documented behaviour).
+        for (path in listOf("/apix", "/API/x", "/probe/body", "/")) {
+            assertEquals(HttpStatusCode.Forbidden, client.post(path).status, path)
+        }
         val r = client.post("/probe/body") {
+            sameOrigin(s.config)
             contentType(ContentType.Application.Json)
             setBody("""{"a":"hi"}""")
         }
         assertEquals("hi", r.bodyAsText())
+    }
+
+    @Test
+    fun `clientIp takes the last entry across multiple header lines`() = testApplication {
+        setup(testServices())
+        val r = client.get("/probe/ip") {
+            header("X-Forwarded-For", "6.6.6.6")
+            header("X-Forwarded-For", "3.3.3.3, 4.4.4.4")
+            header("X-Forwarded-For", "7.7.7.7")
+        }
+        assertEquals("7.7.7.7", r.bodyAsText())
     }
 
     @Test

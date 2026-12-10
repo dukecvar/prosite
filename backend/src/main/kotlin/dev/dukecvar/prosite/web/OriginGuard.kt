@@ -8,20 +8,19 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.request.httpMethod
-import io.ktor.server.request.path
 import io.ktor.server.response.respond
 
 private val SAFE_METHODS = setOf(HttpMethod.Get, HttpMethod.Head, HttpMethod.Options)
 
-/** CSRF defence: state-changing /api requests must carry an Origin exactly equal to the site origin. */
+/**
+ * CSRF defence: every state-changing request (anything but GET/HEAD/OPTIONS) must carry an Origin exactly
+ * equal to the site origin. Deliberately path-agnostic, so percent-encoded or non-normalised variants of
+ * /api cannot slip past a prefix check; all legitimate writes are under /api and send the site Origin.
+ */
 fun Application.originGuard(config: AppConfig) {
     val allowed = config.siteOrigin
     intercept(ApplicationCallPipeline.Plugins) {
-        val path = call.request.path()
-        val isApi = path == "/api" || path.startsWith("/api/")
-        if (isApi && call.request.httpMethod !in SAFE_METHODS &&
-            call.request.headers[HttpHeaders.Origin] != allowed
-        ) {
+        if (call.request.httpMethod !in SAFE_METHODS && call.request.headers[HttpHeaders.Origin] != allowed) {
             call.respond(HttpStatusCode.Forbidden, ErrorDto("forbidden", "Cross-origin request blocked"))
             finish()
         }

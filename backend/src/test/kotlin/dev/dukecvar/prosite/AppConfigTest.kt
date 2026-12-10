@@ -119,4 +119,14 @@ class AppConfigTest {
         assertTrue("githubClientSecret=null" in text, text)
         assertTrue("cookieSecret=null" in text, text)
     }
+
+    @Test
+    fun `siteOrigin is normalised`() {
+        fun origin(url: String) = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:x", "SITE_URL" to url)).siteOrigin
+        assertEquals("https://dukecvar.dev", origin("HTTPS://DukeCvar.DEV/"))
+        assertEquals("https://dukecvar.dev", origin("https://dukecvar.dev:443"))
+        assertEquals("http://localhost", origin("http://localhost:80/x"))
+        assertEquals("http://localhost:8080", origin("http://LocalHost:8080"))
+        assertEquals("https://dukecvar.dev:8443", origin("https://dukecvar.dev:8443"))
+    }
 }

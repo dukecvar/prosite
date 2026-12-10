@@ -43,12 +43,14 @@ data class AppConfig(
         ).joinToString(", ") + ")"
     }
 
-    /** scheme://host[:port] of [siteUrl], without path or trailing slash. */
+    /** scheme://host[:port] of [siteUrl]: lowercased, default port dropped, no path or trailing slash. */
     val siteOrigin: String
         get() {
             val uri = URI(siteUrl)
-            val port = if (uri.port == -1) "" else ":${uri.port}"
-            return "${uri.scheme}://${uri.host}$port"
+            val scheme = uri.scheme.lowercase()
+            val defaultPort = if (scheme == "https") 443 else if (scheme == "http") 80 else -1
+            val port = if (uri.port == -1 || uri.port == defaultPort) "" else ":${uri.port}"
+            return "$scheme://${uri.host.lowercase()}$port"
         }
 
     val secureCookies: Boolean = siteUrl.startsWith("https://")
