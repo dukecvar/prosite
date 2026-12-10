@@ -41,3 +41,23 @@ data class ValidationErrorDto(val error: String, val message: String, val fields
 
 @Serializable
 data class CaptchaVerifyDto(val token: String)
+
+@Serializable
+data class MessageInputDto(val fromName: String, val fromEmail: String, val subject: String, val body: String)
+
+@Serializable
+data class MessageDto(
+    val id: Int,
+    val fromName: String,
+    val fromEmail: String,
+    val subject: String,
+    val body: String,
+    val read: Boolean,
+    val createdAt: String,
+)
+
+@Serializable
+data class MessagesDto(val messages: List<MessageDto>, val unread: Int)
+
+@Serializable
+data class MessageReadDto(val read: Boolean)

@@ -71,6 +71,7 @@ fun Route.apiRoutes(services: Services) {
         get("/resumes/current/full", resumeDoc("The current full resume as markdown")) { respondResume(services, ResumeType.full) }
         authRoutes(services)
         captchaRoutes(services)
+        messageRoutes(services)
         // Catch-all for unmatched /api/* paths. More specific routes above win; this group is
         // registered before the SPA fallback so API misses never return HTML.
         route("{...}") {
