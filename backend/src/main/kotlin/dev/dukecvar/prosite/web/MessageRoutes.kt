@@ -1,5 +1,6 @@
 package dev.dukecvar.prosite.web
 
+import dev.dukecvar.prosite.ContentValidator
 import dev.dukecvar.prosite.Services
 import dev.dukecvar.prosite.db.MessageRow
 import io.github.smiley4.ktoropenapi.delete
@@ -12,7 +13,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.route
 
-private val EMAIL = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
+private val EMAIL = ContentValidator.EMAIL
 private val notFound = ErrorDto("not_found", "Not found")
 
 private fun MessageRow.toDto() = MessageDto(id, fromName, fromEmail, subject, body, read, createdAt.toString())

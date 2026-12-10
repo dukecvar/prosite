@@ -2,6 +2,7 @@ package dev.dukecvar.prosite.web
 
 import dev.dukecvar.prosite.testServices
 import dev.dukecvar.prosite.db.ContentRepository
+import dev.dukecvar.prosite.db.ContentUpdate
 import dev.dukecvar.prosite.db.ProfileRow
 import dev.dukecvar.prosite.db.ProjectRow
 import dev.dukecvar.prosite.db.ResumeRow
@@ -39,13 +40,44 @@ class FakeRepo(
         ResumeType.brief to ResumeRow(ResumeType.brief, "# Brief", Instant.parse("2026-01-01T00:00:00Z")),
     ),
     var fail: Boolean = false,
-) : ContentRepository {
-    override fun profile(): ProfileRow? = if (fail) error("db exploded at secret.Class.line") else profile
-    override fun projects() = listOf(
+    var projects: List<ProjectRow> = listOf(
         ProjectRow("a", "A", "https://a.example", "desc a"),
         ProjectRow("dinky", "DinkyLink", null, "desc d"),
-    )
+    ),
+) : ContentRepository {
+    /** Number of successful [apply] calls. */
+    var applied = 0
+
+    override fun profile(): ProfileRow? = if (fail) error("db exploded at secret.Class.line") else profile
+    override fun projects() = projects
     override fun currentResume(type: ResumeType): ResumeRow? = resumes[type]
+
+    /** All-or-nothing, like the real transaction: computes the new state, then assigns it. */
+    @Synchronized
+    override fun apply(update: ContentUpdate) {
+        if (fail) error("db exploded")
+        val p = update.profile
+        val newProjects = update.projects ?: projects
+        require(newProjects.map { it.slug }.toSet().size == newProjects.size) { "duplicate slug" }
+        val newProfile = profile?.let {
+            it.copy(
+                name = p.name ?: it.name,
+                titles = p.titles ?: it.titles,
+                location = p.location ?: it.location,
+                bioMd = p.bioMd ?: it.bioMd,
+                summaryMd = p.summaryMd ?: it.summaryMd,
+                linkedinUrl = p.linkedinUrl ?: it.linkedinUrl,
+                githubUrl = p.githubUrl ?: it.githubUrl,
+                email = p.email ?: it.email,
+                phone = p.phone ?: it.phone,
+            )
+        }
+        val now = Instant.parse("2026-12-10T12:00:00Z")
+        profile = newProfile
+        projects = newProjects
+        resumes = resumes + update.resumes.mapValues { (t, md) -> ResumeRow(t, md, now) }
+        applied++
+    }
 }
 
 private fun ApplicationTestBuilder.setup(repo: FakeRepo) {

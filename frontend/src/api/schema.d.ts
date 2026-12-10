@@ -4,6 +4,65 @@
  */
 
 export interface paths {
+    "/api/admin/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admin: all editable content with unfilled placeholders and the real email and phone */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.AdminContentDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/github/callback": {
         parameters: {
             query?: never;
@@ -777,7 +836,70 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** @description Admin: partial content update. Absent fields are unchanged; projects replaces the whole list; each changed resume becomes the new current version */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["dev.dukecvar.prosite.web.UserInfoUpdateDto"];
+                };
+            };
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.StatusDto"];
+                    };
+                };
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ValidationErrorDto"];
+                    };
+                };
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dev.dukecvar.prosite.web.ErrorDto"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -813,6 +935,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminContentDto */
+        "dev.dukecvar.prosite.web.AdminContentDto": {
+            /** String */
+            bioMd: string;
+            /** String */
+            briefResumeMd: string;
+            /** String */
+            email: string;
+            /** String */
+            fullResumeMd: string;
+            /** String */
+            githubUrl: string;
+            /** String */
+            linkedinUrl: string;
+            /** String */
+            location: string;
+            /** String */
+            masterResumeMd: string;
+            /** String */
+            name: string;
+            /** String */
+            phone: string;
+            /** ArrayList<ProjectDto> */
+            projects: components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
+            /** String */
+            summaryMd: string;
+            /** ArrayList<String> */
+            titles: string[];
+        };
         /** CaptchaVerifyDto */
         "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
             /** String */
@@ -941,6 +1092,35 @@ export interface components {
             summaryMd: string;
             /** ArrayList<String> */
             titles: string[];
+        };
+        /** UserInfoUpdateDto */
+        "dev.dukecvar.prosite.web.UserInfoUpdateDto": {
+            /** String */
+            bioMd?: null | string;
+            /** String */
+            briefResumeMd?: null | string;
+            /** String */
+            email?: null | string;
+            /** String */
+            fullResumeMd?: null | string;
+            /** String */
+            githubUrl?: null | string;
+            /** String */
+            linkedinUrl?: null | string;
+            /** String */
+            location?: null | string;
+            /** String */
+            masterResumeMd?: null | string;
+            /** String */
+            name?: null | string;
+            /** String */
+            phone?: null | string;
+            /** ArrayList<ProjectDto> */
+            projects?: null | components["schemas"]["dev.dukecvar.prosite.web.ProjectDto"][];
+            /** String */
+            summaryMd?: null | string;
+            /** ArrayList<String> */
+            titles?: null | string[];
         };
         /** ValidationErrorDto */
         "dev.dukecvar.prosite.web.ValidationErrorDto": {

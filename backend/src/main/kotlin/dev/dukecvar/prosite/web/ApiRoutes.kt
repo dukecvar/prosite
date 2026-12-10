@@ -72,6 +72,7 @@ fun Route.apiRoutes(services: Services) {
         authRoutes(services)
         captchaRoutes(services)
         messageRoutes(services)
+        adminRoutes(services)
         // Catch-all for unmatched /api/* paths. More specific routes above win; this group is
         // registered before the SPA fallback so API misses never return HTML.
         route("{...}") {

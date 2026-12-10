@@ -2,6 +2,86 @@
     "components": {
         "examples": {},
         "schemas": {
+            "dev.dukecvar.prosite.web.AdminContentDto": {
+                "properties": {
+                    "bioMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "briefResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "email": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fullResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "githubUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "linkedinUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "location": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "masterResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "projects": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ProjectDto"
+                        },
+                        "title": "ArrayList<ProjectDto>",
+                        "type": "array"
+                    },
+                    "summaryMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "titles": {
+                        "items": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "ArrayList<String>",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "bioMd",
+                    "briefResumeMd",
+                    "email",
+                    "fullResumeMd",
+                    "githubUrl",
+                    "linkedinUrl",
+                    "location",
+                    "masterResumeMd",
+                    "name",
+                    "phone",
+                    "projects",
+                    "summaryMd",
+                    "titles"
+                ],
+                "title": "AdminContentDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
                 "properties": {
                     "token": {
@@ -344,6 +424,110 @@
                 "title": "UserInfoDto",
                 "type": "object"
             },
+            "dev.dukecvar.prosite.web.UserInfoUpdateDto": {
+                "properties": {
+                    "bioMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "briefResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "email": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "fullResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "githubUrl": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "linkedinUrl": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "location": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "masterResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "projects": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ProjectDto"
+                        },
+                        "title": "ArrayList<ProjectDto>",
+                        "type": [
+                            "null",
+                            "array"
+                        ]
+                    },
+                    "summaryMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "titles": {
+                        "items": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "ArrayList<String>",
+                        "type": [
+                            "null",
+                            "array"
+                        ]
+                    }
+                },
+                "title": "UserInfoUpdateDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.ValidationErrorDto": {
                 "properties": {
                     "error": {
@@ -382,6 +566,56 @@
     },
     "openapi": "3.1.0",
     "paths": {
+        "/api/admin/content": {
+            "get": {
+                "deprecated": false,
+                "description": "Admin: all editable content with unfilled placeholders and the real email and phone",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.AdminContentDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
         "/api/auth/github/callback": {
             "get": {
                 "deprecated": false,
@@ -1103,6 +1337,84 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            },
+            "post": {
+                "deprecated": false,
+                "description": "Admin: partial content update. Absent fields are unchanged; projects replaces the whole list; each changed resume becomes the new current version",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.UserInfoUpdateDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ValidationErrorDto"
                                 }
                             }
                         },
