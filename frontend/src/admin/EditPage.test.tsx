@@ -103,3 +103,23 @@ it('on a 401 load shows a logged-out message and refreshes the session', async (
   expect(refreshMe).toHaveBeenCalled()
   expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
 })
+
+it('renders the projects editor with fetched projects', async () => {
+  fetchMock.mockResolvedValueOnce(
+    json(200, { ...content, projects: [{ slug: 'p1', name: 'P1', url: null, description: 'd' }] }),
+  )
+  renderEdit('projects')
+  expect(await screen.findByLabelText('Slug')).toHaveValue('p1')
+})
+
+it('renders the master resume editor and saves only masterResumeMd', async () => {
+  const user = userEvent.setup()
+  fetchMock.mockResolvedValueOnce(json(200, content)).mockResolvedValueOnce(json(200, { status: 'ok' }))
+  renderEdit('master')
+  const box = await screen.findByLabelText(/master resume/i)
+  expect(box).toHaveValue('m')
+  await user.type(box, '2')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('Saved')).toBeInTheDocument()
+  expect(saveBody()).toEqual({ masterResumeMd: 'm2' })
+})

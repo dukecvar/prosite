@@ -4,6 +4,8 @@ import { ApiError, fetchAdminContent, saveUserInfo, type AdminContent, type User
 import LoadState from '../components/LoadState'
 import NotFound from '../pages/NotFound'
 import { useSession } from '../session/SessionContext'
+import ProjectsEditor from './ProjectsEditor'
+import ResumeEditor from './ResumeEditor'
 import FieldsEditor, { type FieldDef } from './FieldsEditor'
 
 type State =
@@ -40,17 +42,10 @@ const SECTIONS: Record<string, Section> = {
   },
 }
 
-/** Placeholder until the resume and project editors land. */
-export function NotYet() {
-  return (
-    <main>
-      <h1>Not available yet</h1>
-      <p>This editor is not available yet.</p>
-    </main>
-  )
-}
-
-const LATER = new Set(['projects', 'master', 'brief', 'full'])
+const RESUME_KEYS = { master: 'masterResumeMd', brief: 'briefResumeMd', full: 'fullResumeMd' } as const
+type ResumeType = keyof typeof RESUME_KEYS
+const isResume = (f: string): f is ResumeType => Object.hasOwn(RESUME_KEYS, f)
+const CUSTOM = (f: string) => f === 'projects' || isResume(f)
 
 function initialFor(section: Section, content: AdminContent): Record<string, string> {
   const raw = content as unknown as Record<string, unknown>
@@ -100,8 +95,19 @@ function Loaded({ field }: { field: string }) {
   return (
     <LoadState loading={state.loading} error={'error' in state ? state.error : null} onRetry={retry}>
       {'content' in state &&
-        (LATER.has(field) ? (
-          <NotYet />
+        (field === 'projects' ? (
+          <ProjectsEditor
+            key={field}
+            initial={state.content.projects}
+            onSave={(projects) => saveUserInfo({ projects })}
+          />
+        ) : isResume(field) ? (
+          <ResumeEditor
+            key={field}
+            type={field}
+            initial={state.content[RESUME_KEYS[field]] ?? ''}
+            onSave={saveUserInfo}
+          />
         ) : (
           <FieldsEditor
             key={field}
@@ -117,7 +123,7 @@ function Loaded({ field }: { field: string }) {
 
 export default function EditPage() {
   const { field = '' } = useParams()
-  if (!Object.hasOwn(SECTIONS, field) && !LATER.has(field)) return <NotFound />
+  if (!Object.hasOwn(SECTIONS, field) && !CUSTOM(field)) return <NotFound />
   // Keyed so switching between editors refetches the content.
   return <Loaded key={field} field={field} />
 }

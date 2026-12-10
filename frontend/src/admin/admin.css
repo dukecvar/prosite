@@ -27,3 +27,34 @@
   color: var(--danger, #b00020);
   font-size: 0.9rem;
 }
+
+.admin-project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.admin-hint {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.admin-edit.admin-resume form {
+  max-width: none;
+}
+
+.admin-resume-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.admin-resume .admin-field textarea {
+  font-family: ui-monospace, monospace;
+}
+
+.admin-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
