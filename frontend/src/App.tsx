@@ -13,6 +13,7 @@ import Resume from './pages/Resume'
 // Admin screens are lazy so they stay out of the public bundle.
 const EditPage = lazy(() => import('./admin/EditPage'))
 const MessagesPage = lazy(() => import('./admin/MessagesPage'))
+const MessageDetail = lazy(() => import('./admin/MessageDetail'))
 
 function admin(element: React.ReactElement) {
   return (
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="contact/message" element={<MessageMe />} />
         <Route path="admin/edit/:field" element={admin(<EditPage />)} />
         <Route path="admin/messages" element={admin(<MessagesPage />)} />
+        <Route path="admin/messages/:id" element={admin(<MessageDetail />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
