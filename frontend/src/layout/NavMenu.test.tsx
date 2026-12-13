@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import NavMenu from './NavMenu'
-import { navItems } from './navItems'
+import { navItems, type NavItem } from './navItems'
+import { vi } from 'vitest'
 
 function setup() {
   return render(
@@ -38,11 +39,11 @@ describe('NavMenu', () => {
     expect(contact).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('nav contains no Dynamic Resume, Message Me or Login', async () => {
+  it('nav contains no Dynamic Resume', async () => {
     setup()
     for (const b of screen.getAllByRole('button')) await userEvent.click(b)
     const text = document.body.textContent ?? ''
-    expect(text).not.toMatch(/dynamic resume|message me|login/i)
+    expect(text).not.toMatch(/dynamic resume/i)
   })
 
   it('external links open with rel=noopener and null-url projects link internally', async () => {
@@ -80,5 +81,42 @@ describe('NavMenu', () => {
     const details = screen.getByRole('link', { name: 'Contact details' })
     expect(details).toHaveAttribute('href', '/contact')
     expect(details).not.toHaveAttribute('target')
+  })
+
+  it('renders an edit link next to an item and keeps the menu behaviour', async () => {
+    const items: NavItem[] = [
+      { label: 'Projects', editTo: '/admin/edit/projects', children: [{ label: 'Brief', to: '/b', editTo: '/admin/edit/brief' }] },
+    ]
+    render(
+      <MemoryRouter>
+        <NavMenu items={items} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Edit Projects' })).toHaveAttribute('href', '/admin/edit/projects')
+    await userEvent.click(screen.getByRole('button', { name: 'Projects' }))
+    expect(screen.getByRole('link', { name: 'Edit Brief' })).toHaveAttribute('href', '/admin/edit/brief')
+  })
+
+  it('an onSelect item renders a button that calls it', async () => {
+    const onSelect = vi.fn()
+    render(
+      <MemoryRouter>
+        <NavMenu items={[{ label: 'Logout', onSelect }]} />
+      </MemoryRouter>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Logout' }))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
+  it('mailto links and plain internal anchors have no target', () => {
+    render(
+      <MemoryRouter>
+        <NavMenu items={[{ label: 'Email', href: 'mailto:a@b.c' }, { label: 'Login', href: '/api/auth/github/start' }]} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Email' })).not.toHaveAttribute('target')
+    const login = screen.getByRole('link', { name: 'Login' })
+    expect(login).toHaveAttribute('href', '/api/auth/github/start')
+    expect(login).not.toHaveAttribute('target')
   })
 })

@@ -2,6 +2,117 @@
     "components": {
         "examples": {},
         "schemas": {
+            "dev.dukecvar.prosite.web.AdminContentDto": {
+                "properties": {
+                    "bioMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "briefResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "email": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fullResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "githubUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "linkedinUrl": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "location": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "masterResumeMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "projects": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ProjectDto"
+                        },
+                        "title": "ArrayList<ProjectDto>",
+                        "type": "array"
+                    },
+                    "summaryMd": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "titles": {
+                        "items": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "ArrayList<String>",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "bioMd",
+                    "briefResumeMd",
+                    "email",
+                    "fullResumeMd",
+                    "githubUrl",
+                    "linkedinUrl",
+                    "location",
+                    "masterResumeMd",
+                    "name",
+                    "phone",
+                    "projects",
+                    "summaryMd",
+                    "titles"
+                ],
+                "title": "AdminContentDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.CaptchaVerifyDto": {
+                "properties": {
+                    "token": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "token"
+                ],
+                "title": "CaptchaVerifyDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.ContactDto": {
+                "properties": {
+                    "email": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "phone"
+                ],
+                "title": "ContactDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.ErrorDto": {
                 "properties": {
                     "error": {
@@ -49,6 +160,131 @@
                     "url"
                 ],
                 "title": "LinkDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.MeDto": {
+                "properties": {
+                    "loggedIn": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    },
+                    "loginEnabled": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "loggedIn",
+                    "loginEnabled"
+                ],
+                "title": "MeDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.MessageDto": {
+                "properties": {
+                    "body": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fromEmail": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fromName": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "int32",
+                        "title": "Int",
+                        "type": "integer"
+                    },
+                    "read": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    },
+                    "subject": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "body",
+                    "createdAt",
+                    "fromEmail",
+                    "fromName",
+                    "id",
+                    "read",
+                    "subject"
+                ],
+                "title": "MessageDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.MessageInputDto": {
+                "properties": {
+                    "body": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fromEmail": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fromName": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "subject": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "body",
+                    "fromEmail",
+                    "fromName",
+                    "subject"
+                ],
+                "title": "MessageInputDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.MessageReadDto": {
+                "properties": {
+                    "read": {
+                        "title": "Boolean",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "read"
+                ],
+                "title": "MessageReadDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.MessagesDto": {
+                "properties": {
+                    "messages": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessageDto"
+                        },
+                        "title": "ArrayList<MessageDto>",
+                        "type": "array"
+                    },
+                    "unread": {
+                        "format": "int32",
+                        "title": "Int",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "messages",
+                    "unread"
+                ],
+                "title": "MessagesDto",
                 "type": "object"
             },
             "dev.dukecvar.prosite.web.ProjectDto": {
@@ -105,11 +341,41 @@
                 "title": "ResumeDto",
                 "type": "object"
             },
+            "dev.dukecvar.prosite.web.StatusDto": {
+                "properties": {
+                    "status": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "StatusDto",
+                "type": "object"
+            },
             "dev.dukecvar.prosite.web.UserInfoDto": {
                 "properties": {
                     "bioMd": {
                         "title": "String",
                         "type": "string"
+                    },
+                    "captchaSiteKey": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "contact": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ContactDto"
+                            }
+                        ]
                     },
                     "links": {
                         "items": {
@@ -157,6 +423,137 @@
                 ],
                 "title": "UserInfoDto",
                 "type": "object"
+            },
+            "dev.dukecvar.prosite.web.UserInfoUpdateDto": {
+                "properties": {
+                    "bioMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "briefResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "email": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "fullResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "githubUrl": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "linkedinUrl": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "location": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "masterResumeMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "name": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "phone": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "projects": {
+                        "items": {
+                            "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ProjectDto"
+                        },
+                        "title": "ArrayList<ProjectDto>",
+                        "type": [
+                            "null",
+                            "array"
+                        ]
+                    },
+                    "summaryMd": {
+                        "title": "String",
+                        "type": [
+                            "null",
+                            "string"
+                        ]
+                    },
+                    "titles": {
+                        "items": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "ArrayList<String>",
+                        "type": [
+                            "null",
+                            "array"
+                        ]
+                    }
+                },
+                "title": "UserInfoUpdateDto",
+                "type": "object"
+            },
+            "dev.dukecvar.prosite.web.ValidationErrorDto": {
+                "properties": {
+                    "error": {
+                        "title": "String",
+                        "type": "string"
+                    },
+                    "fields": {
+                        "additionalProperties": {
+                            "title": "String",
+                            "type": "string"
+                        },
+                        "title": "LinkedHashMap<String,String>",
+                        "type": "object"
+                    },
+                    "message": {
+                        "title": "String",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "error",
+                    "fields",
+                    "message"
+                ],
+                "title": "ValidationErrorDto",
+                "type": "object"
             }
         }
     },
@@ -169,6 +566,323 @@
     },
     "openapi": "3.1.0",
     "paths": {
+        "/api/admin/content": {
+            "get": {
+                "deprecated": false,
+                "description": "Admin: all editable content with unfilled placeholders and the real email and phone",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.AdminContentDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/github/callback": {
+            "get": {
+                "deprecated": false,
+                "description": "GitHub OAuth callback: verifies state, exchanges the code and starts an admin session",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "description": "Authorization code from GitHub",
+                        "explode": false,
+                        "in": "query",
+                        "name": "code",
+                        "required": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "deprecated": false,
+                        "description": "State echoed back by GitHub",
+                        "explode": false,
+                        "in": "query",
+                        "name": "state",
+                        "required": false,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Logged in; redirect to /",
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "description": "HTML page: this GitHub account is not authorized",
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/github/start": {
+            "get": {
+                "deprecated": false,
+                "description": "Starts the GitHub login: sets a short-lived state cookie and redirects to GitHub",
+                "parameters": [],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to GitHub's authorize URL",
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "deprecated": false,
+                "description": "Ends the admin session (idempotent)",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "deprecated": false,
+                "description": "Whether the caller is the logged-in admin, and whether login is enabled at all",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MeDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/captcha/verify": {
+            "post": {
+                "deprecated": false,
+                "description": "Verifies a Turnstile token and, on success, sets the captcha_pass cookie",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.CaptchaVerifyDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ValidationErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
         "/api/health": {
             "get": {
                 "deprecated": false,
@@ -180,6 +894,349 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/dev.dukecvar.prosite.web.HealthDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/messages": {
+            "get": {
+                "deprecated": false,
+                "description": "Admin: all messages, newest first, with the unread count",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessagesDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            },
+            "post": {
+                "deprecated": false,
+                "description": "Sends a message to the site owner. Verified viewers only; rate limited per client IP",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessageInputDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ValidationErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            }
+        },
+        "/api/messages/{id}": {
+            "delete": {
+                "deprecated": false,
+                "description": "Admin: deletes a message",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "explode": false,
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            },
+            "get": {
+                "deprecated": false,
+                "description": "Admin: one message",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "explode": false,
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessageDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            },
+            "post": {
+                "deprecated": false,
+                "description": "Admin: marks a message read or unread",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "explode": false,
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "title": "String",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessageReadDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.MessageDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
                                 }
                             }
                         },
@@ -213,10 +1270,6 @@
                                 }
                             }
                         },
-                        "headers": {}
-                    },
-                    "304": {
-                        "description": "ETag matched If-None-Match",
                         "headers": {}
                     },
                     "404": {
@@ -257,10 +1310,6 @@
                                 }
                             }
                         },
-                        "headers": {}
-                    },
-                    "304": {
-                        "description": "ETag matched If-None-Match",
                         "headers": {}
                     },
                     "404": {
@@ -308,6 +1357,84 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    }
+                },
+                "tags": []
+            },
+            "post": {
+                "deprecated": false,
+                "description": "Admin: partial content update. Absent fields are unchanged; projects replaces the whole list; each changed resume becomes the new current version",
+                "parameters": [],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/dev.dukecvar.prosite.web.UserInfoUpdateDto"
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.StatusDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ErrorDto"
+                                }
+                            }
+                        },
+                        "headers": {}
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/dev.dukecvar.prosite.web.ValidationErrorDto"
                                 }
                             }
                         },

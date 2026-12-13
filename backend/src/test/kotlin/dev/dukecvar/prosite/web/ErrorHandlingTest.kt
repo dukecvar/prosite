@@ -1,5 +1,6 @@
 package dev.dukecvar.prosite.web
 
+import dev.dukecvar.prosite.testServices
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent

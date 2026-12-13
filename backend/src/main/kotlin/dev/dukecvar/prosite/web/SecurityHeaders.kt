@@ -6,7 +6,9 @@ import io.ktor.server.application.install
 
 private val SECURITY_HEADERS = listOf(
     "Content-Security-Policy" to
-        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+        "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; " +
+        "frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; " +
+        "img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
     "Strict-Transport-Security" to "max-age=31536000; includeSubDomains",
     "X-Content-Type-Options" to "nosniff",
     "Referrer-Policy" to "strict-origin-when-cross-origin",

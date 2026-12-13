@@ -30,6 +30,14 @@ services:
       DB_USER: prosite
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       SITE_URL: ${SITE_URL:-https://dukecvar.dev}
+      # Admin login, captcha and cookie signing; blank means unset (feature disabled). See .env.example.
+      ADMIN_GITHUB_ID: ${ADMIN_GITHUB_ID:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      COOKIE_SECRET: ${COOKIE_SECRET:-}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
       JAVA_TOOL_OPTIONS: -Xmx256m
     depends_on:
       db:

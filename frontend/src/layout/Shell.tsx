@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { fetchUserInfo, type UserInfo } from '../api/client'
+import {
+  fetchMe,
+  fetchMessages,
+  fetchUserInfo,
+  type Me,
+  type UserInfo,
+} from '../api/client'
+import { SessionContext, type Session } from '../session/SessionContext'
 import SidePanel from './SidePanel'
 import './layout.css'
 import './print.css'
@@ -13,8 +20,15 @@ type State =
   | { status: 'error'; message: string }
   | { status: 'ready'; info: UserInfo }
 
+const LOGGED_OUT: Me = { loggedIn: false, loginEnabled: false }
+
+// A failed /auth/me is non-fatal: treat the visitor as logged out.
+const safeMe = () => fetchMe().catch(() => LOGGED_OUT)
+
 export default function Shell() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [me, setMe] = useState<Me>(LOGGED_OUT)
+  const [unread, setUnread] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
@@ -24,16 +38,53 @@ export default function Shell() {
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
-    fetchUserInfo().then(
-      (info) => !cancelled && setState({ status: 'ready', info }),
+    Promise.all([fetchUserInfo(), safeMe()]).then(
+      ([info, me]) => {
+        if (cancelled) return
+        setMe(me)
+        setState({ status: 'ready', info })
+      },
       (err: unknown) =>
         !cancelled &&
-        setState({ status: 'error', message: err instanceof Error ? err.message : 'Request failed' }),
+        setState({
+          status: 'error',
+          message: err instanceof Error ? err.message : 'Request failed',
+        }),
     )
     return () => {
       cancelled = true
     }
   }, [attempt])
+
+  const loggedIn = state.status === 'ready' && me.loggedIn
+  const refreshUnread = useCallback(async () => {
+    if (!loggedIn) return
+    try {
+      setUnread((await fetchMessages()).unread)
+    } catch {
+      // the badge is a convenience; keep the last known count
+    }
+  }, [loggedIn])
+
+  useEffect(() => {
+    if (loggedIn) void refreshUnread()
+    else setUnread(0)
+  }, [loggedIn, refreshUnread])
+
+  const refreshInfo = useCallback(async () => {
+    try {
+      const info = await fetchUserInfo()
+      setState((s) => (s.status === 'ready' ? { status: 'ready', info } : s))
+    } catch {
+      // keep showing the current content
+    }
+  }, [])
+  const refreshMe = useCallback(async () => setMe(await safeMe()), [])
+
+  const session = useMemo<Session>(
+    () => ({ me, unread, refreshInfo, refreshMe, refreshUnread }),
+    [me, unread, refreshInfo, refreshMe, refreshUnread],
+  )
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -73,7 +124,9 @@ export default function Shell() {
   // (the closed panel is visibility:hidden, which would otherwise drop focus to body).
   useEffect(() => {
     if (drawerOpen) {
-      document.querySelector<HTMLElement>('#side-panel nav a, #side-panel nav button')?.focus()
+      document
+        .querySelector<HTMLElement>('#side-panel nav a, #side-panel nav button')
+        ?.focus()
     } else if (wasOpen.current) {
       burgerRef.current?.focus()
     }
@@ -101,27 +154,35 @@ export default function Shell() {
   }
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <button
-          ref={burgerRef}
-          type="button"
-          className="hamburger"
-          aria-label="Menu"
-          aria-expanded={drawerOpen}
-          aria-controls="side-panel"
-          onClick={() => setDrawerOpen((o) => !o)}
-        >
-          <span aria-hidden="true">☰</span>
-        </button>
-        <span className="topbar-name">{state.info.name}</span>
-      </header>
-      <SidePanel info={state.info} open={drawerOpen} />
-      {drawerOpen && <div className="scrim" onClick={() => setDrawerOpen(false)} aria-hidden="true" />}
-      {/* inert keeps the content out of the tab order and a11y tree while the drawer is open */}
-      <div className="content" {...(drawerOpen ? { inert: '' } : {})}>
-        <Outlet context={state.info} />
+    <SessionContext.Provider value={session}>
+      <div className="shell">
+        <header className="topbar">
+          <button
+            ref={burgerRef}
+            type="button"
+            className="hamburger"
+            aria-label="Menu"
+            aria-expanded={drawerOpen}
+            aria-controls="side-panel"
+            onClick={() => setDrawerOpen((o) => !o)}
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
+          <span className="topbar-name">{state.info.name}</span>
+        </header>
+        <SidePanel info={state.info} open={drawerOpen} />
+        {drawerOpen && (
+          <div
+            className="scrim"
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        {/* inert keeps the content out of the tab order and a11y tree while the drawer is open */}
+        <div className="content" {...(drawerOpen ? { inert: '' } : {})}>
+          <Outlet context={state.info} />
+        </div>
       </div>
-    </div>
+    </SessionContext.Provider>
   )
 }

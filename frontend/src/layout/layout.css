@@ -122,6 +122,29 @@
   color: var(--accent);
 }
 
+.nav-menu li.has-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.nav-menu li.has-edit > .nav-children {
+  flex-basis: 100%;
+}
+
+.nav-menu .nav-edit {
+  flex: none;
+  width: auto;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.panel-id .nav-edit {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .nav-children {
   padding-left: 1rem;
 }
@@ -227,4 +250,9 @@
 
 .load-state {
   margin: 1rem 0;
+}
+
+.field-error {
+  color: var(--danger, #b00020);
+  font-size: 0.9rem;
 }

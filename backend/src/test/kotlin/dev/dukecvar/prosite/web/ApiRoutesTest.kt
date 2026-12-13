@@ -1,15 +1,13 @@
 package dev.dukecvar.prosite.web
 
-import dev.dukecvar.prosite.AppConfig
-import dev.dukecvar.prosite.ContentService
-import dev.dukecvar.prosite.Services
+import dev.dukecvar.prosite.testServices
 import dev.dukecvar.prosite.db.ContentRepository
+import dev.dukecvar.prosite.db.ContentUpdate
 import dev.dukecvar.prosite.db.ProfileRow
 import dev.dukecvar.prosite.db.ProjectRow
 import dev.dukecvar.prosite.db.ResumeRow
 import dev.dukecvar.prosite.db.ResumeType
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -21,7 +19,6 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 private const val EMAIL = "secret.person@example.com"
@@ -43,17 +40,45 @@ class FakeRepo(
         ResumeType.brief to ResumeRow(ResumeType.brief, "# Brief", Instant.parse("2026-01-01T00:00:00Z")),
     ),
     var fail: Boolean = false,
-) : ContentRepository {
-    override fun profile(): ProfileRow? = if (fail) error("db exploded at secret.Class.line") else profile
-    override fun projects() = listOf(
+    var projects: List<ProjectRow> = listOf(
         ProjectRow("a", "A", "https://a.example", "desc a"),
         ProjectRow("dinky", "DinkyLink", null, "desc d"),
-    )
-    override fun currentResume(type: ResumeType): ResumeRow? = resumes[type]
-}
+    ),
+) : ContentRepository {
+    /** Number of successful [apply] calls. */
+    var applied = 0
 
-fun testServices(repo: ContentRepository = FakeRepo()): Services =
-    Services(ContentService(repo), AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused")))
+    override fun profile(): ProfileRow? = if (fail) error("db exploded at secret.Class.line") else profile
+    override fun projects() = projects
+    override fun currentResume(type: ResumeType): ResumeRow? = resumes[type]
+
+    /** All-or-nothing, like the real transaction: computes the new state, then assigns it. */
+    @Synchronized
+    override fun apply(update: ContentUpdate) {
+        if (fail) error("db exploded")
+        val p = update.profile
+        val newProjects = update.projects ?: projects
+        require(newProjects.map { it.slug }.toSet().size == newProjects.size) { "duplicate slug" }
+        val newProfile = profile?.let {
+            it.copy(
+                name = p.name ?: it.name,
+                titles = p.titles ?: it.titles,
+                location = p.location ?: it.location,
+                bioMd = p.bioMd ?: it.bioMd,
+                summaryMd = p.summaryMd ?: it.summaryMd,
+                linkedinUrl = p.linkedinUrl ?: it.linkedinUrl,
+                githubUrl = p.githubUrl ?: it.githubUrl,
+                email = p.email ?: it.email,
+                phone = p.phone ?: it.phone,
+            )
+        }
+        val now = Instant.parse("2026-12-10T12:00:00Z")
+        profile = newProfile
+        projects = newProjects
+        resumes = resumes + update.resumes.mapValues { (t, md) -> ResumeRow(t, md, now) }
+        applied++
+    }
+}
 
 private fun ApplicationTestBuilder.setup(repo: FakeRepo) {
     application { module(testServices(repo)) }
@@ -81,8 +106,7 @@ class ApiRoutesTest {
         val body = client.get("/api/userinfo").bodyAsText()
         assertFalse(body.contains(EMAIL))
         assertFalse(body.contains(PHONE))
-        assertFalse(body.contains("email", ignoreCase = true))
-        assertFalse(body.contains("phone", ignoreCase = true))
+        assertTrue(body.contains("\"contact\":null"))
     }
 
     @Test
@@ -94,24 +118,13 @@ class ApiRoutesTest {
     }
 
     @Test
-    fun `brief returns contentMd with ETag and Cache-Control`() = testApplication {
+    fun `brief returns contentMd with private no-store and no ETag`() = testApplication {
         setup(FakeRepo())
         val r = client.get("/api/resumes/current/brief")
         assertEquals(HttpStatusCode.OK, r.status)
         assertTrue(r.bodyAsText().contains("\"contentMd\":\"# Brief\""))
-        val etag = r.headers[HttpHeaders.ETag]
-        assertNotNull(etag)
-        assertTrue(etag.startsWith("\"") && etag.endsWith("\""))
-        assertEquals("public, max-age=300, must-revalidate", r.headers[HttpHeaders.CacheControl])
-    }
-
-    @Test
-    fun `brief returns 304 when If-None-Match matches`() = testApplication {
-        setup(FakeRepo())
-        val etag = client.get("/api/resumes/current/brief").headers[HttpHeaders.ETag]
-        assertNotNull(etag)
-        val r = client.get("/api/resumes/current/brief") { header(HttpHeaders.IfNoneMatch, etag) }
-        assertEquals(HttpStatusCode.NotModified, r.status)
+        assertEquals(null, r.headers[HttpHeaders.ETag])
+        assertEquals("private, no-store", r.headers[HttpHeaders.CacheControl])
     }
 
     @Test

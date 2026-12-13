@@ -9,56 +9,83 @@ export interface NavItem {
   disabled?: boolean
   /** Small secondary text shown after the label. */
   note?: string
+  /** Sibling "(edit)" link (admin only). */
+  editTo?: string
+  /** Renders a button instead of a link. */
+  onSelect?: () => void
+}
+
+export interface NavContext {
+  loggedIn: boolean
+  loginEnabled: boolean
+  unread: number
+  onLogout: () => void
 }
 
 const LINKEDIN = 'https://www.linkedin.com/in/dukecvar/'
 const GITHUB = 'https://github.com/dukecvar'
 
-function build(
-  projects: { slug: string; name: string; url: string | null }[],
-  links: { label: string; url: string }[],
-): NavItem[] {
-  const urlFor = (label: string, fallback: string) => links.find((l) => l.label === label)?.url ?? fallback
-  return [
+type NavInfo = Pick<UserInfo, 'projects' | 'links' | 'contact'>
+
+/** Nav built from live userinfo, so a project that gains a public URL links out automatically. */
+export function buildNavItems(info: NavInfo, nav: NavContext): NavItem[] {
+  const urlFor = (label: string, fallback: string) =>
+    info.links.find((l) => l.label === label)?.url ?? fallback
+  const edit = (path: string) => (nav.loggedIn ? { editTo: `/admin/edit/${path}` } : {})
+  const items: NavItem[] = [
     { label: 'About', to: '/about' },
     {
       label: 'Resume',
       children: [
-        { label: 'Brief', to: '/resume/brief' },
-        { label: 'Full', to: '/resume/full' },
+        { label: 'Brief', to: '/resume/brief', ...edit('brief') },
+        { label: 'Full', to: '/resume/full', ...edit('full') },
+        ...(nav.loggedIn ? [{ label: 'Master resume', to: '/admin/edit/master' }] : []),
       ],
     },
     {
       label: 'Projects',
+      ...edit('projects'),
       children: [
         { label: 'All projects', to: '/projects' },
-        ...projects.map((p) =>
+        ...info.projects.map((p) =>
           p.url ? { label: p.name, href: p.url } : { label: p.name, to: `/projects/${p.slug}` },
         ),
       ],
     },
     {
       label: 'Contact',
+      ...edit('contact'),
       children: [
         { label: 'Contact details', to: '/contact' },
+        { label: 'Message me', to: '/contact/message' },
         { label: 'LinkedIn', href: urlFor('LinkedIn', LINKEDIN) },
         { label: 'GitHub', href: urlFor('GitHub', GITHUB) },
-        { label: 'Email', disabled: true, note: 'Verify to view' },
+        info.contact
+          ? { label: 'Email', href: `mailto:${info.contact.email}` }
+          : { label: 'Email', disabled: true, note: 'Verify to view' },
       ],
     },
   ]
+  if (!nav.loggedIn && nav.loginEnabled) items.push({ label: 'Login', href: '/api/auth/github/start' })
+  if (nav.loggedIn) {
+    items.push({
+      label: 'Messages',
+      to: '/admin/messages',
+      ...(nav.unread > 0 ? { note: `(${nav.unread})` } : {}),
+    })
+    items.push({ label: 'Logout', onSelect: nav.onLogout })
+  }
+  return items
 }
 
-/** Nav built from live userinfo, so a project that gains a public URL links out automatically. */
-export function buildNavItems(info: Pick<UserInfo, 'projects' | 'links'>): NavItem[] {
-  return build(info.projects, info.links)
-}
-
-/** Static default matching the seeded data (BridgeSpeak.ai public, DinkyLink not yet). */
-export const navItems: NavItem[] = build(
-  [
-    { slug: 'bridgespeak', name: 'BridgeSpeak.ai', url: 'https://bridgespeak.ai' },
-    { slug: 'dinkylink', name: 'DinkyLink', url: null },
-  ],
-  [],
+/** Static logged-out default matching the seeded data (BridgeSpeak.ai public, DinkyLink not yet). */
+export const navItems: NavItem[] = buildNavItems(
+  {
+    projects: [
+      { slug: 'bridgespeak', name: 'BridgeSpeak.ai', url: 'https://bridgespeak.ai', description: '' },
+      { slug: 'dinkylink', name: 'DinkyLink', url: null, description: '' },
+    ],
+    links: [],
+  },
+  { loggedIn: false, loginEnabled: false, unread: 0, onLogout: () => {} },
 )

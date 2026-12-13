@@ -10,14 +10,37 @@ function Leaf({ item }: { item: NavItem }) {
       </span>
     )
   }
-  if (item.href) {
+  if (item.onSelect) {
     return (
-      <a href={item.href} target="_blank" rel="noopener noreferrer">
+      <button type="button" onClick={item.onSelect}>
+        {item.label}
+      </button>
+    )
+  }
+  if (item.href) {
+    // Only external web links open a new tab; mailto: and same-site paths do not.
+    const external = /^https?:\/\//i.test(item.href)
+    return (
+      <a href={item.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {item.label}
       </a>
     )
   }
-  return <NavLink to={item.to ?? '/'}>{item.label}</NavLink>
+  return (
+    <NavLink to={item.to ?? '/'}>
+      {item.label}
+      {item.note && <span className="nav-note"> {item.note}</span>}
+    </NavLink>
+  )
+}
+
+function EditLink({ item }: { item: NavItem }) {
+  if (!item.editTo) return null
+  return (
+    <NavLink to={item.editTo} className="nav-edit" aria-label={`Edit ${item.label}`}>
+      (edit)
+    </NavLink>
+  )
 }
 
 export default function NavMenu({ items }: { items: NavItem[] }) {
@@ -32,8 +55,9 @@ export default function NavMenu({ items }: { items: NavItem[] }) {
         {items.map((item) => {
           if (!item.children) {
             return (
-              <li key={item.label}>
+              <li key={item.label} className={item.editTo ? 'has-edit' : undefined}>
                 <Leaf item={item} />
+                <EditLink item={item} />
               </li>
             )
           }
@@ -42,6 +66,7 @@ export default function NavMenu({ items }: { items: NavItem[] }) {
           return (
             <li
               key={item.label}
+              className={item.editTo ? 'has-edit' : undefined}
               onMouseEnter={() => {
                 if (!pinned) setOpen(item.label)
               }}
@@ -80,11 +105,13 @@ export default function NavMenu({ items }: { items: NavItem[] }) {
               >
                 {item.label}
               </button>
+              <EditLink item={item} />
               {isOpen && (
                 <ul id={panelId} className="nav-children">
                   {item.children.map((child) => (
-                    <li key={child.label}>
+                    <li key={child.label} className={child.editTo ? 'has-edit' : undefined}>
                       <Leaf item={child} />
+                      <EditLink item={child} />
                     </li>
                   ))}
                 </ul>

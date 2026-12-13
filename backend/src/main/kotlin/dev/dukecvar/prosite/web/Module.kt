@@ -1,6 +1,8 @@
 package dev.dukecvar.prosite.web
 
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.request.ContentTransformationException
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -37,12 +39,19 @@ fun Application.module(services: Services) {
     }
     install(ContentNegotiation) { json() }
     install(StatusPages) {
+        exception<BadRequestException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, ErrorDto("bad_request", "Invalid request body"))
+        }
+        exception<ContentTransformationException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, ErrorDto("bad_request", "Invalid request body"))
+        }
         exception<Throwable> { call, cause ->
             if (cause is CancellationException) throw cause
             call.application.log.error("Unhandled exception on ${call.request.httpMethod.value} ${call.request.uri}", cause)
             call.respond(HttpStatusCode.InternalServerError, ErrorDto("internal", "Something went wrong"))
         }
     }
+    originGuard(services.config)
     val indexFile = File(services.config.staticDir, "index.html")
     val index = indexFile.takeIf { it.isFile }?.readText()
         ?: run {

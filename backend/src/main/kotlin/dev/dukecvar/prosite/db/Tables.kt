@@ -35,3 +35,22 @@ object ResumesTable : Table("resumes") {
     val createdAt = timestamp("created_at")
     override val primaryKey = PrimaryKey(id)
 }
+
+object AdminSessionsTable : Table("admin_sessions") {
+    val tokenHash = text("token_hash")
+    val createdAt = timestamp("created_at")
+    val lastSeenAt = timestamp("last_seen_at")
+    val expiresAt = timestamp("expires_at")
+    override val primaryKey = PrimaryKey(tokenHash)
+}
+
+object MessagesTable : Table("messages") {
+    val id = integer("id").autoIncrement()
+    val fromName = text("from_name")
+    val fromEmail = text("from_email")
+    val subject = text("subject")
+    val body = text("body")
+    val read = bool("read")
+    val createdAt = timestamp("created_at")
+    override val primaryKey = PrimaryKey(id)
+}

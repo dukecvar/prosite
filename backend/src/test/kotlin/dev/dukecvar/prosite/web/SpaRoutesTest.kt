@@ -1,8 +1,7 @@
 package dev.dukecvar.prosite.web
 
-import dev.dukecvar.prosite.AppConfig
-import dev.dukecvar.prosite.ContentService
-import dev.dukecvar.prosite.Services
+import dev.dukecvar.prosite.testConfig
+import dev.dukecvar.prosite.testServices
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
@@ -28,8 +27,8 @@ private fun ApplicationTestBuilder.spa() {
     dir.resolve("assets").createDirectories().resolve("app.js").writeText("console.log('app')")
     dir.resolve("img").createDirectories().resolve("profile.jpg").writeText("JPEG")
     root.resolve("outside.txt").writeText("TOP-SECRET")
-    val cfg = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused", "STATIC_DIR" to dir.toString(), "SITE_URL" to "https://site.example"))
-    application { module(Services(ContentService(FakeRepo()), cfg)) }
+    val cfg = testConfig(mapOf("STATIC_DIR" to dir.toString(), "SITE_URL" to "https://site.example"))
+    application { module(testServices(config = cfg)) }
 }
 
 class SpaRoutesTest {
@@ -95,8 +94,8 @@ class SpaRoutesTest {
     fun `missing profile still serves shell`() = testApplication {
         val dir = Files.createTempDirectory("spa2")
         dir.resolve("index.html").writeText(INDEX)
-        val cfg = AppConfig.fromEnv(mapOf("DB_URL" to "jdbc:unused", "STATIC_DIR" to dir.toString()))
-        application { module(Services(ContentService(FakeRepo(profile = null)), cfg)) }
+        val cfg = testConfig(mapOf("STATIC_DIR" to dir.toString()))
+        application { module(testServices(FakeRepo(profile = null), cfg)) }
         assertEquals(HttpStatusCode.OK, client.get("/about").status)
     }
 }
