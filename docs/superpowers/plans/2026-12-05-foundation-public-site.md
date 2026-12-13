@@ -8,7 +8,7 @@
 
 **Tech Stack:** JDK 21, Kotlin 2.x, Ktor 3.x, Exposed + HikariCP, Flyway, Testcontainers, `io.github.smiley4:ktor-openapi`, commonmark-java; Vite, React 18, TypeScript, React Router, react-markdown, openapi-typescript, Vitest + React Testing Library, Playwright; Caddy, GitHub Actions, GHCR.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-foundation-public-site-design.md` (read it first; the original brief is `docs/initial.md`).
+**Spec:** `docs/superpowers/specs/2026-12-05-foundation-public-site-design.md` (read it first; the original brief is `../../../initial.md`).
 
 ## Global Constraints
 

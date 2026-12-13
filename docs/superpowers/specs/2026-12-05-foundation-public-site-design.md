@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 Status: Draft, pending review
-Parent brief: `docs/initial.md`
+Parent brief: `../../../initial.md`
 
 ## 1. Context and decomposition
 
